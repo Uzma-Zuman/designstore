@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | DesignStore</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-primary: #050816;
+      --bg-card: #0D1120;
+      --bg-elevated: #141A2E;
+      --gold: #D4A853;
+      --gold-hover: #E8C46A;
+      --gold-dark: #A07D32;
+      --gold-border: rgba(212, 168, 83, 0.3);
+      --text-primary: #F1F1F6;
+      --text-secondary: #9098B0;
+      --text-muted: #6B7394;
+      --border-default: rgba(255,255,255,0.06);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --error: #EF4444;
+      --success: #10B981;
+    }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .admin-login-wrap {
+      width: 100%;
+      max-width: 420px;
+    }
+    .admin-login-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .admin-login-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .admin-login-logo i { color: var(--gold); font-size: 28px; }
+    .admin-login-logo span { color: var(--gold); }
+    .admin-login-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .admin-login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+    }
+    .admin-login-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .admin-login-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .admin-login-alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .admin-login-alert.error { background: rgba(239,68,68,0.1); color: var(--error); border: 1px solid rgba(239,68,68,0.2); }
+    .admin-login-alert.success { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+    .admin-login-group {
+      margin-bottom: 16px;
+    }
+    .admin-login-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .admin-login-group input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .admin-login-group input:focus {
+      border-color: var(--gold-border);
+    }
+    .admin-login-group input::placeholder {
+      color: var(--text-muted);
+    }
+    .admin-login-btn {
+      width: 100%;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0A0A0A;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .admin-login-btn:hover { opacity: 0.9; }
+    .admin-login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .admin-login-footer {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .admin-login-footer a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .admin-login-footer a:hover { color: var(--gold); }
+    .admin-login-errorlist {
+      list-style: none;
+      font-size: 12px;
+      color: var(--error);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-login-wrap">
+    <div class="admin-login-header">
+      <a href="/" class="admin-login-logo">
+        <i class="ri-store-2-fill"></i>
+        Design<span>Store</span>
+      </a>
+      <p class="admin-login-subtitle">Administrator Access Only</p>
+    </div>
+
+    <div class="admin-login-card">
+      <h2>Admin Sign In</h2>
+      <p>Enter your credentials to access the admin panel.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="admin-login-alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% if form.errors and not form.non_field_errors %}
+        <div class="admin-login-alert error">
+          Please correct the error{{ form.errors.items|pluralize }} below.
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+          <div class="admin-login-alert error">{{ error }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post">
+        {% csrf_token %}
+        <div class="admin-login-group">
+          <label for="id_username">Username</label>
+          <input type="text" name="username" id="id_username" placeholder="Enter your username" required autofocus>
+          {{ form.username.errors }}
+        </div>
+        <div class="admin-login-group">
+          <label for="id_password">Password</label>
+          <input type="password" name="password" id="id_password" placeholder="Enter your password" required>
+          {{ form.password.errors }}
+        </div>
+        <button type="submit" class="admin-login-btn">
+          <i class="ri-lock-line"></i> Sign In
+        </button>
+      </form>
+    </div>
+
+    <div class="admin-login-footer">
+      <a href="{% url 'accounts:login' %}"><i class="ri-arrow-left-line"></i> Back to User Login</a>
+    </div>
+  </div>
+</body>
+</html>

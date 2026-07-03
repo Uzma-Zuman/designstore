@@ -1,0 +1,127 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}SEO Manager{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>SEO Manager</h1><p>Manage SEO settings for all pages</p></div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="admin-tab-nav">
+    <button type="button" class="admin-tab-btn active" data-tab="global">Global SEO</button>
+    <button type="button" class="admin-tab-btn" data-tab="pages">Page-specific</button>
+    <button type="button" class="admin-tab-btn" data-tab="social">Social & OG</button>
+    <button type="button" class="admin-tab-btn" data-tab="advanced">Advanced</button>
+  </div>
+
+  <div id="tab-global" class="admin-tab-content active">
+    <div class="admin-card mb-24">
+      <div class="admin-card-header"><h3>Global Meta Tags</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          {% for s in meta_settings %}
+          {% if s.key in 'meta_title,meta_description,meta_keywords' %}
+          <div class="dash-form-group {% if s.key != 'meta_keywords' %}full{% endif %}">
+            <label for="seo_{{ s.key }}">{{ s.label|default:s.key|title }}</label>
+            {% if s.key == 'meta_description' %}
+            <textarea name="seo_{{ s.key }}" id="seo_{{ s.key }}" rows="3">{{ s.value }}</textarea>
+            {% else %}
+            <input type="text" name="seo_{{ s.key }}" id="seo_{{ s.key }}" value="{{ s.value }}">
+            {% endif %}
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-pages" class="admin-tab-content">
+    <div class="admin-card mb-24">
+      <div class="admin-card-header"><h3>Page-Specific SEO</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          {% for page in pages %}
+          <div class="dash-form-group">
+            <label>{{ page|title }} Title</label>
+            <input type="text" name="seo_title_{{ page }}" value="{% for s in meta_settings %}{% if s.key == 'title_'|add:page %}{{ s.value }}{% endif %}{% endfor %}">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-social" class="admin-tab-content">
+    <div class="admin-card mb-24">
+      <div class="admin-card-header"><h3>Open Graph & Social</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          {% for s in meta_settings %}
+          {% if 'og_' in s.key or 'twitter_' in s.key %}
+          <div class="dash-form-group full">
+            <label for="seo_{{ s.key }}">{{ s.label|default:s.key|title }}</label>
+            <input type="text" name="seo_{{ s.key }}" id="seo_{{ s.key }}" value="{{ s.value }}">
+          </div>
+          {% endif %}
+          {% endfor %}
+          <div class="dash-form-group"><label>OG Title</label><input type="text" name="seo_og_title" value="{% for s in meta_settings %}{% if s.key == 'og_title' %}{{ s.value }}{% endif %}{% endfor %}"></div>
+          <div class="dash-form-group"><label>OG Image URL</label><input type="text" name="seo_og_image" value="{% for s in meta_settings %}{% if s.key == 'og_image' %}{{ s.value }}{% endif %}{% endfor %}"></div>
+          <div class="dash-form-group"><label>Twitter Card Type</label>
+            <select name="seo_twitter_card">
+              <option value="summary">Summary</option>
+              <option value="summary_large_image">Summary Large Image</option>
+            </select>
+          </div>
+          <div class="dash-form-group"><label>Twitter Handle</label><input type="text" name="seo_twitter_handle" value="{% for s in meta_settings %}{% if s.key == 'twitter_handle' %}{{ s.value }}{% endif %}{% endfor %}"></div>
+          <div class="dash-form-group full"><label>Facebook Pixel ID</label><input type="text" name="seo_facebook_pixel" value="{% for s in meta_settings %}{% if s.key == 'facebook_pixel' %}{{ s.value }}{% endif %}{% endfor %}"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-advanced" class="admin-tab-content">
+    <div class="admin-card mb-24">
+      <div class="admin-card-header"><h3>Advanced SEO</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group"><label>Google Analytics ID</label><input type="text" name="seo_google_analytics" value="{% for s in meta_settings %}{% if s.key == 'google_analytics' %}{{ s.value }}{% endif %}{% endfor %}"></div>
+          <div class="dash-form-group"><label>Google Site Verification</label><input type="text" name="seo_google_site_verification" value="{% for s in meta_settings %}{% if s.key == 'google_site_verification' %}{{ s.value }}{% endif %}{% endfor %}"></div>
+          <div class="dash-form-group"><label>Robots.txt Content</label>
+            <textarea name="seo_robots" rows="5">{% for s in meta_settings %}{% if s.key == 'robots' %}{{ s.value }}{% endif %}{% endfor %}</textarea>
+          </div>
+          <div class="dash-form-group full"><label>Custom Header Scripts</label>
+            <textarea name="seo_header_scripts" rows="5" placeholder="&lt;script&gt;...&lt;/script&gt;">{% for s in meta_settings %}{% if s.key == 'header_scripts' %}{{ s.value }}{% endif %}{% endfor %}</textarea>
+          </div>
+          <div class="dash-form-group full"><label>Custom Body Scripts</label>
+            <textarea name="seo_body_scripts" rows="5" placeholder="&lt;script&gt;...&lt;/script&gt;">{% for s in meta_settings %}{% if s.key == 'body_scripts' %}{{ s.value }}{% endif %}{% endfor %}</textarea>
+          </div>
+          <div class="dash-form-group"><label>Enable Schema Markup</label>
+            <select name="seo_enable_schema">
+              <option value="true">Enabled</option>
+              <option value="false">Disabled</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions"><button type="submit" class="btn-primary"><i class="ri-save-line"></i> Save SEO Settings</button></div>
+</form>
+{% endblock %}
+
+{% block admin_extra_js %}
+<script>
+(function() {
+  document.querySelectorAll('.admin-tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.admin-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-tab-content').forEach(function(c) { c.classList.remove('active'); });
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+})();
+</script>
+{% endblock %}

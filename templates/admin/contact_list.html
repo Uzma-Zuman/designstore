@@ -1,0 +1,36 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Contact Messages{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Contact Messages</h1><p>Messages from contact form — {{ contacts.count }} total</p></div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:contact_list' %}" class="admin-btn-sm {% if not request.GET.status %}active{% endif %}">All</a>
+    <a href="{% url 'dashboard:contact_list' %}?status=unread" class="admin-btn-sm {% if request.GET.status == 'unread' %}active{% endif %}">Unread</a>
+    <a href="{% url 'dashboard:contact_list' %}?status=read" class="admin-btn-sm {% if request.GET.status == 'read' %}active{% endif %}">Read</a>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in contacts %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.email }}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">{{ c.subject|default:"—" }}</td>
+          <td>{{ c.created_at|date:"M d, Y" }}</td>
+          <td><span class="dash-badge {% if c.is_read %}completed{% else %}pending{% endif %}">{{ c.is_read|yesno:"read,unread" }}</span></td>
+          <td>
+            <a href="{% url 'dashboard:contact_mark_read' c.id %}" class="admin-btn-sm {% if c.is_read %}success{% else %}danger{% endif %}">{% if c.is_read %}Mark Unread{% else %}Mark Read{% endif %}</a>
+            <a href="{% url 'dashboard:contact_delete' c.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete message?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:60px;color:var(--text-dim);">No messages</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

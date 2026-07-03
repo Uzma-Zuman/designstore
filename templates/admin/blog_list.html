@@ -1,0 +1,53 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Blog Posts{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Blog Posts</h1><p>Manage your blog content — {{ blogs.count }} posts</p></div>
+  <div class="admin-header-right">
+    <form method="get" style="display:flex;gap:8px;">
+      <div class="admin-search-bar"><i class="ri-search-line"></i><input type="text" name="q" placeholder="Search posts..." value="{{ request.GET.q }}"></div>
+      <select name="category" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c.id }}" {% if request.GET.category|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <select name="status" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Status</option>
+        <option value="published" {% if request.GET.status == 'published' %}selected{% endif %}>Published</option>
+        <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+      </select>
+    </form>
+    <a href="{% url 'dashboard:blog_create' %}" class="btn-primary btn-sm"><i class="ri-file-add-line"></i> New Post</a>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in blogs %}
+        <tr>
+          <td><strong>{{ b.title }}</strong></td>
+          <td>{{ b.author.username }}</td>
+          <td>{{ b.category.name|default:"—" }}</td>
+          <td>{{ b.created_at|date:"M d, Y" }}</td>
+          <td><span class="dash-badge {% if b.is_published %}completed{% else %}pending{% endif %}">{% if b.is_published %}published{% else %}draft{% endif %}</span></td>
+          <td>
+            <div class="admin-action-group">
+              <a href="{% url 'dashboard:blog_edit' b.id %}" class="admin-btn-sm" title="Edit"><i class="ri-edit-line"></i></a>
+              <a href="{% url 'dashboard:blog_toggle_publish' b.id %}" class="admin-btn-sm {% if b.is_published %}danger{% else %}success{% endif %}" title="Toggle Publish">
+                {% if b.is_published %}<i class="ri-close-circle-line"></i>{% else %}<i class="ri-check-circle-line"></i>{% endif %}
+              </a>
+              <form method="post" action="{% url 'dashboard:blog_delete' b.id %}" style="display:inline;" onsubmit="return confirm('Delete this post?')">{% csrf_token %}
+                <button type="submit" class="admin-btn-sm danger" title="Delete"><i class="ri-delete-bin-line"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:60px;color:var(--text-dim);">No blog posts yet. <a href="{% url 'dashboard:blog_create' %}" style="color:var(--gold);">Write one</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

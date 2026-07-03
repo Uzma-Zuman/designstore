@@ -1,0 +1,32 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Sub Categories{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Sub Categories</h1><p>Manage subcategories — {{ subcategories.count }} total</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:subcategory_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> Add Subcategory</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Slug</th><th>Parent Category</th><th>Designs</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in subcategories %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.slug }}</td>
+          <td>{{ s.category.name|default:"—" }}</td>
+          <td>{{ s.design_count }}</td>
+          <td><span class="dash-badge {% if s.is_active %}completed{% else %}cancelled{% endif %}">{% if s.is_active %}active{% else %}inactive{% endif %}</span></td>
+          <td>
+            <a href="{% url 'dashboard:subcategory_edit' s.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i> Edit</a>
+            <a href="{% url 'dashboard:subcategory_delete' s.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete?')"><i class="ri-delete-bin-line"></i> Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:60px;color:var(--text-dim);">No subcategories yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

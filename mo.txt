@@ -1,0 +1,3 @@
+Migrations for 'custom_orders':
+  custom_orders\migrations\0002_alter_customorder_user.py
+    ~ Alter field user on customorder

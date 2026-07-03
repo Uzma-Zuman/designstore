@@ -1,0 +1,30 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}{% if is_create %}New Blog Post{% else %}Edit Blog Post{% endif %}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>{% if is_create %}New Blog Post{% else %}Edit Blog Post{% endif %}</h1></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:blog_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-header"><h3>Post Content</h3></div>
+  <div class="admin-card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="dash-form-grid">
+        {% for field in form %}
+        <div class="dash-form-group {% if field.name in 'content,excerpt' %}full{% endif %}">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small style="color:var(--text-dim);">{{ field.help_text }}</small>{% endif %}
+          {% if field.errors %}<small style="color:var(--danger);">{{ field.errors.0 }}</small>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions" style="margin-top:24px;display:flex;gap:12px;">
+        <button type="submit" class="btn-primary">{% if is_create %}Publish Post{% else %}Save Changes{% endif %}</button>
+        <a href="{% url 'dashboard:blog_list' %}" class="admin-btn-sm" style="padding:10px 20px;">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

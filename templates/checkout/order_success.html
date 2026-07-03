@@ -1,0 +1,60 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+
+    <div class="order-success">
+      <div class="order-success-icon">
+        <i class="ri-checkbox-circle-fill"></i>
+      </div>
+      <h1>Thank You for Your Order!</h1>
+      <p>Your order has been placed successfully. Check your email for the receipt.</p>
+
+      <div class="order-success-card">
+        <div class="order-success-row">
+          <span>Order Number</span>
+          <strong>#{{ order.id }}</strong>
+        </div>
+        <div class="order-success-row">
+          <span>Status</span>
+          <span class="dash-badge completed">{{ order.get_status_display }}</span>
+        </div>
+        <div class="order-success-row">
+          <span>Total Paid</span>
+          <strong>${{ order.total }}</strong>
+        </div>
+        <div class="order-success-row">
+          <span>Date</span>
+          <strong>{{ order.created_at|date:"F d, Y" }}</strong>
+        </div>
+      </div>
+
+      <h2 class="mt-3">Items Purchased</h2>
+      <div class="order-items-list">
+        {% for item in order.items.all %}
+          <div class="order-item-row">
+            <span>{{ item.design.title }}</span>
+            <span>{% if item.price > 0 %}${{ item.price }}{% else %}Free{% endif %}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="order-success-actions">
+        <a href="{% url 'accounts:dashboard' %}" class="btn-primary">
+          <i class="ri-dashboard-line"></i> Go to Dashboard
+        </a>
+        <a href="{% url 'designs:design_list' %}" class="btn-secondary">
+          <i class="ri-shopping-bag-4-line"></i> Continue Shopping
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,3 @@
+Migrations for 'accounts':
+  accounts\migrations\0003_profile_notification_prefs.py
+    + Add field notification_prefs to profile

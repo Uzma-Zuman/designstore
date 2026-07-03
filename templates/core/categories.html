@@ -1,0 +1,432 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Figma UI Kits & AI Design Resource Categories | DesignStore{% endblock %}
+{% block meta_description %}Browse all premium Figma UI kit and AI design resource categories — Dashboards, SaaS, Mobile, Landing Pages, AI Templates, Components and more. Find the perfect design assets for your next project.{% endblock %}
+{% block meta_keywords %}figma ui kit categories, ai design categories, dashboard templates, landing page designs, mobile ui kits, saas templates, design resources categories{% endblock %}
+
+{% block og_title %}Browse Design Categories — Figma & AI Resources | DesignStore{% endblock %}
+{% block og_description %}Explore our complete collection of Figma UI kit and AI design resource categories. Discover dashboards, landing pages, mobile templates and more.{% endblock %}
+
+{% block twitter_title %}Design Categories — Figma & AI | DesignStore{% endblock %}
+
+{% block content %}
+
+<!-- =========================================
+  SECTION 1: HERO
+========================================= -->
+<section class="cat-hero">
+  <div class="container">
+    <div class="cat-hero-content reveal">
+      <span class="section-badge">Categories</span>
+      <h1>Explore <span>Design Categories</span></h1>
+      <p>Discover premium Figma UI kits and AI design resources organized by category, platform and style. Find exactly what you need for your next project.</p>
+      <div class="cat-hero-search">
+        <i class="ri-search-line"></i>
+        <input type="text" class="input" placeholder="Search categories — Figma, AI, Dashboard, Mobile..." id="catSearch" aria-label="Search">
+      </div>
+      <div class="cat-hero-count">
+        <span><strong>{{ total_categories }}</strong> Categories</span>
+        <span><strong>{{ total_designs }}</strong> Designs</span>
+        <span><strong>{{ total_downloads }}</strong> Downloads</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 2: FIGMA CATEGORY
+========================================= -->
+{% if figma_cat %}
+<section class="cat-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-badge">Figma</span>
+        <h2>Figma UI Kits &amp; Templates</h2>
+        <p>Premium Figma design resources — fully editable with Auto Layout and global styles.</p>
+      </div>
+      <a href="{{ figma_cat.get_absolute_url }}" class="btn-secondary btn-sm">View All Figma <i class="ri-arrow-right-line"></i></a>
+    </div>
+
+    <div class="cat-grid" id="catGrid">
+      {% for sub in figma_subs %}
+      <a href="{% url 'designs:subcategory_detail' figma_cat.slug sub.slug %}" class="cat-featured-card reveal" data-name="{{ sub.name|lower }}">
+        <div class="cat-featured-icon">
+          <i class="ri-folder-5-line"></i>
+        </div>
+        <h3>{{ sub.name }}</h3>
+        {% if sub.description %}
+        <p>{{ sub.description|truncatechars:80 }}</p>
+        {% endif %}
+        <span class="cat-featured-link">Browse {{ sub.name }} <i class="ri-arrow-right-line"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- =========================================
+  SECTION 3: AI CATEGORY
+========================================= -->
+{% if ai_cat %}
+<section class="cat-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-badge">AI</span>
+        <h2>AI Design Resources</h2>
+        <p>AI-powered design resources, dashboards, chatbots, and UI kits for modern applications.</p>
+      </div>
+      <a href="{{ ai_cat.get_absolute_url }}" class="btn-secondary btn-sm">View All AI <i class="ri-arrow-right-line"></i></a>
+    </div>
+
+    <div class="cat-grid">
+      {% for sub in ai_subs %}
+      <a href="{% url 'designs:subcategory_detail' ai_cat.slug sub.slug %}" class="cat-featured-card reveal" data-name="{{ sub.name|lower }}">
+        <div class="cat-featured-icon">
+          <i class="ri-folder-5-line"></i>
+        </div>
+        <h3>{{ sub.name }}</h3>
+        {% if sub.description %}
+        <p>{{ sub.description|truncatechars:80 }}</p>
+        {% endif %}
+        <span class="cat-featured-link">Browse {{ sub.name }} <i class="ri-arrow-right-line"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- =========================================
+  SECTION 4: ALL CATEGORIES
+========================================= -->
+<section class="cat-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-badge">All</span>
+        <h2>All Categories</h2>
+        <p>Browse every design category in our marketplace.</p>
+      </div>
+      <span class="cat-total-badge">{{ total_categories }} Categories</span>
+    </div>
+
+    <div class="cat-grid">
+      {% for cat in categories %}
+      <a href="{{ cat.get_absolute_url }}" class="cat-featured-card reveal" data-name="{{ cat.name|lower }}">
+        <div class="cat-featured-icon">
+          {% if cat.icon %}<i class="{{ cat.icon }}"></i>{% else %}<i class="ri-folder-5-line"></i>{% endif %}
+        </div>
+        <h3>{{ cat.name }}</h3>
+        {% if cat.description %}
+        <p>{{ cat.description|truncatechars:80 }}</p>
+        {% endif %}
+        <div class="cat-featured-stats">
+          <span class="cat-stat"><i class="ri-price-tag-3-line"></i> {{ cat.total_count }} Designs</span>
+          {% if cat.free_count %}
+          <span class="cat-stat free"><i class="ri-download-2-line"></i> {{ cat.free_count }} Free</span>
+          {% endif %}
+          {% if cat.premium_count %}
+          <span class="cat-stat premium"><i class="ri-vip-crown-line"></i> {{ cat.premium_count }} Premium</span>
+          {% endif %}
+        </div>
+        <span class="cat-featured-link">View Category <i class="ri-arrow-right-line"></i></span>
+      </a>
+      {% empty %}
+      <div class="cat-empty">
+        <i class="ri-folder-open-line"></i>
+        <h3>No Categories Yet</h3>
+        <p>Categories will appear here once they are created.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 5: POPULAR CATEGORIES CAROUSEL
+========================================= -->
+{% if popular %}
+<section class="cat-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-badge">Trending</span>
+        <h2>Popular Categories</h2>
+        <p>Most downloaded categories loved by designers worldwide.</p>
+      </div>
+    </div>
+
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          {% for cat in popular %}
+          <a href="{{ cat.get_absolute_url }}" class="cat-popular-card">
+            <div class="cat-popular-icon">
+              {% if cat.icon %}<i class="{{ cat.icon }}"></i>{% else %}<i class="ri-fire-line"></i>{% endif %}
+            </div>
+            {% if forloop.first %}
+            <span class="cat-popular-badge">Trending</span>
+            {% endif %}
+            <h4>{{ cat.name }}</h4>
+            <span class="cat-popular-count">{{ cat.total_count }} Designs</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+{% endif %}
+
+<!-- =========================================
+  SECTION 6: BROWSE BY INDUSTRY
+========================================= -->
+<section class="cat-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Industries</span>
+      <h2>Browse by Industry</h2>
+      <p>Find design resources tailored for your specific industry.</p>
+    </div>
+
+    <div class="cat-industry-grid">
+      {% for ind in industries %}
+      <a href="{% url 'designs:design_list' %}" class="cat-industry-card reveal">
+        <div class="cat-industry-icon" style="background:{{ ind.color }}20;color:{{ ind.color }}">
+          <i class="{{ ind.icon }}"></i>
+        </div>
+        <h4>{{ ind.name }}</h4>
+        <p>{{ ind.cats }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 7: BROWSE BY PLATFORM
+========================================= -->
+<section class="cat-section-alt">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Platforms</span>
+      <h2>Browse by Platform</h2>
+      <p>UI kits designed for every device and platform.</p>
+    </div>
+
+    <div class="cat-platform-grid">
+      {% for p in platforms %}
+      <a href="{% url 'designs:design_list' %}" class="cat-platform-card reveal">
+        <div class="cat-platform-icon"><i class="{{ p.icon }}"></i></div>
+        <h4>{{ p.name }}</h4>
+        <p>{{ p.desc }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 8: BROWSE BY SOFTWARE
+========================================= -->
+<section class="cat-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Platform</span>
+      <h2>Browse by Platform</h2>
+      <p>Choose your design platform — Figma or AI.</p>
+    </div>
+
+    <div class="cat-software-grid">
+      {% for s in software %}
+      <a href="{% url 'designs:design_list' %}" class="cat-software-card reveal">
+        <div class="cat-software-icon"><i class="{{ s.icon }}"></i></div>
+        <div>
+          <h4>{{ s.name }}</h4>
+          <span class="cat-software-count">{{ s.count }} Kits</span>
+        </div>
+        <i class="ri-arrow-right-s-line cat-software-arrow"></i>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 9: BROWSE BY STYLE
+========================================= -->
+<section class="cat-section-alt">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Styles</span>
+      <h2>Browse by Style</h2>
+      <p>Find designs that match your aesthetic preferences.</p>
+    </div>
+
+    <div class="cat-style-grid">
+      {% for s in styles %}
+      <a href="{% url 'designs:design_list' %}" class="cat-style-card reveal">
+        <div class="cat-style-visual" style="--style-color: {% cycle '#FBBF24' '#3B82F6' '#8B5CF6' '#10B981' '#EF4444' '#F59E0B' '#EC4899' '#06B6D4' '#F97316' %}">
+          <i class="{{ s.icon }}"></i>
+        </div>
+        <h4>{{ s.name }}</h4>
+        <p>{{ s.desc }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 10: FEATURED COLLECTIONS
+========================================= -->
+<section class="cat-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-badge">Collections</span>
+        <h2>Featured Collections</h2>
+        <p>Curated selections of our best design resources.</p>
+      </div>
+    </div>
+
+    <div class="cat-collection-grid">
+      {% for c in collections %}
+      <a href="{% url 'designs:design_list' %}" class="cat-collection-card cat-collection-{{ c.color }} reveal">
+        <div class="cat-collection-icon"><i class="{{ c.icon }}"></i></div>
+        <div class="cat-collection-info">
+          <h4>{{ c.name }}</h4>
+          <span>{{ c.count }}</span>
+        </div>
+        <i class="ri-arrow-right-line"></i>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 11: WHY BROWSE BY CATEGORY
+========================================= -->
+<section class="cat-section-alt">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Benefits</span>
+      <h2>Why Browse by Category</h2>
+      <p>Save time and find exactly what you need.</p>
+    </div>
+
+    <div class="cat-benefits-grid">
+      <div class="cat-benefit-card reveal">
+        <div class="cat-benefit-icon"><i class="ri-focus-2-line"></i></div>
+        <h3>Focused Discovery</h3>
+        <p>Narrow down thousands of designs to only what matters for your project type and industry.</p>
+      </div>
+      <div class="cat-benefit-card reveal">
+        <div class="cat-benefit-icon"><i class="ri-time-line"></i></div>
+        <h3>Save Hours</h3>
+        <p>Skip endless scrolling. Jump directly to the category that matches your design needs.</p>
+      </div>
+      <div class="cat-benefit-card reveal">
+        <div class="cat-benefit-icon"><i class="ri-compare-line"></i></div>
+        <h3>Compare & Choose</h3>
+        <p>See all options in one place. Compare styles, prices and features within each category.</p>
+      </div>
+      <div class="cat-benefit-card reveal">
+        <div class="cat-benefit-icon"><i class="ri-lightbulb-line"></i></div>
+        <h3>Get Inspired</h3>
+        <p>Explore categories you haven't considered. Discover new design approaches and trends.</p>
+      </div>
+      <div class="cat-benefit-card reveal">
+        <div class="cat-benefit-icon"><i class="ri-bar-chart-line"></i></div>
+        <h3>Trending Insights</h3>
+        <p>See which categories are most popular. Know what other designers are downloading.</p>
+      </div>
+      <div class="cat-benefit-card reveal">
+        <div class="cat-benefit-icon"><i class="ri-rocket-line"></i></div>
+        <h3>Faster Workflow</h3>
+        <p>Get from idea to prototype faster by finding the perfect UI kit in seconds, not hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 12: STATISTICS
+========================================= -->
+<section class="cat-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Our Numbers</span>
+      <h2>DesignStore By The Numbers</h2>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="{{ total_categories }}+">0</h3>
+        <p>Categories</p>
+      </div>
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="{{ total_designs }}+">0</h3>
+        <p>Total Designs</p>
+      </div>
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="{{ total_downloads }}+">0</h3>
+        <p>Downloads</p>
+      </div>
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="{{ total_premium }}+">0</h3>
+        <p>Premium Kits</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 13: CTA
+========================================= -->
+<section class="cat-section cta-section">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-badge">Get Started</span>
+      <h2>Ready to Find Your Perfect Design?</h2>
+      <p>Browse thousands of premium UI kits across every category, industry and platform.</p>
+      <div class="hero-buttons">
+        <a href="{% url 'designs:design_list' %}" class="btn-premium btn-lg">
+          <i class="ri-rocket-line"></i>
+          Explore All Designs
+        </a>
+        <a href="{% url 'core:pricing' %}" class="btn-secondary btn-lg">
+          <i class="ri-price-tag-3-line"></i>
+          View Pricing
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var searchInput = document.getElementById('catSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      var q = this.value.toLowerCase().trim();
+      document.querySelectorAll('.cat-featured-card').forEach(function(card) {
+        var name = card.getAttribute('data-name') || '';
+        card.style.display = name.includes(q) ? '' : 'none';
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

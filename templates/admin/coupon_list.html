@@ -1,0 +1,35 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Coupons{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Coupons</h1><p>Manage discount coupons — {{ coupons.count }} active</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:coupon_create' %}" class="btn-primary btn-sm"><i class="ri-coupon-3-line"></i> Add Coupon</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Valid Period</th><th>Uses</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in coupons %}
+        <tr>
+          <td><strong>{{ c.code }}</strong></td>
+          <td>{% if c.discount_percent %}{{ c.discount_percent }}%{% elif c.discount_amount %}${{ c.discount_amount }}{% else %}—{% endif %}</td>
+          <td>{% if c.min_order_amount %}${{ c.min_order_amount }}{% else %}$0{% endif %}</td>
+          <td style="font-size:12px;">{{ c.valid_from|date:"M d, Y" }} → {{ c.valid_to|date:"M d, Y" }}</td>
+          <td>{{ c.used_count }}{% if c.max_uses %}/{{ c.max_uses }}{% endif %}</td>
+          <td><span class="dash-badge {% if c.is_active %}completed{% else %}cancelled{% endif %}">{% if c.is_active %}active{% else %}inactive{% endif %}</span></td>
+          <td>
+            <a href="{% url 'dashboard:coupon_edit' c.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i></a>
+            <form method="post" action="{% url 'dashboard:coupon_delete' c.id %}" style="display:inline;" onsubmit="return confirm('Delete coupon?')">{% csrf_token %}
+              <button type="submit" class="admin-btn-sm danger"><i class="ri-delete-bin-line"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;padding:60px;color:var(--text-dim);">No coupons yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,807 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% load seo_tags %}
+
+{% block title %}DesignStore | Premium Figma UI Kits & AI Design Resources{% endblock %}
+
+{% block meta_description %}Premium marketplace for Figma UI kits and AI design resources. Download dashboards, landing pages, mobile UI kits, AI SaaS templates and more.{% endblock %}
+
+{% block meta_keywords %}figma ui kits, ai design resources, figma templates, ai ui kits, dashboard templates, saas ui, landing page templates, mobile ui kits, design systems{% endblock %}
+
+{% block og_title %}DesignStore — Premium Figma & AI Design Marketplace{% endblock %}
+{% block og_description %}Premium marketplace for Figma UI Kits and AI Design Resources. Download beautiful templates crafted by professionals.{% endblock %}
+{% block twitter_title %}DesignStore — Figma + AI Design Marketplace{% endblock %}
+{% block twitter_description %}Premium Figma UI Kits and AI Design Resources for modern creators.{% endblock %}
+
+{% block json_ld %}
+{{ block.super }}
+{% json_ld_faq faq_items %}
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================================
+  SECTION 1: PLATFORM HERO
+  Two large premium cards: Figma + AI
+========================================= -->
+<section class="platform-hero">
+  <div class="container">
+    <div class="platform-hero-content reveal">
+      <div class="hero-badge" style="display:inline-flex;margin-bottom:20px;">
+        <i class="ri-check-line"></i>
+        Premium Marketplace
+      </div>
+      <h1>Choose Your <span>Creative Platform</span></h1>
+      <p>Explore hundreds of premium Figma UI kits and AI design resources crafted by professional designers.</p>
+
+      <form class="platform-hero-search-form" method="get" action="{% url 'designs:search' %}">
+        <div class="hero-search" style="max-width:100%;">
+          <input type="text" name="q" placeholder="Search dashboards, AI UI, landing pages..." aria-label="Search">
+          <button type="submit">Search</button>
+        </div>
+      </form>
+
+      <div class="search-chips">
+        <a href="{% url 'designs:design_list' %}?q=figma" class="search-chip"><i class="ri-pencil-ruler-2-line"></i> Figma</a>
+        <a href="{% url 'designs:design_list' %}?q=ai" class="search-chip"><i class="ri-ai-generate"></i> AI</a>
+        <a href="{% url 'designs:design_list' %}?q=dashboard" class="search-chip">Dashboard</a>
+        <a href="{% url 'designs:design_list' %}?q=landing+page" class="search-chip">Landing Page</a>
+        <a href="{% url 'designs:design_list' %}?q=mobile+ui" class="search-chip">Mobile UI</a>
+        <a href="{% url 'designs:design_list' %}?q=components" class="search-chip">Components</a>
+        <a href="{% url 'designs:design_list' %}?q=templates" class="search-chip">Templates</a>
+      </div>
+    </div>
+
+    <div class="platform-cards stagger-children">
+      <a href="{% if figma_cat %}{{ figma_cat.get_absolute_url }}{% else %}{% url 'designs:design_list' %}{% endif %}" class="platform-card figma reveal">
+        <div class="platform-card-glow"></div>
+        <div class="platform-card-header">
+          <div class="platform-icon"><i class="ri-pencil-ruler-2-line"></i></div>
+          <h2>Figma Resources</h2>
+        </div>
+        <ul class="platform-card-list">
+          {% for sub in figma_sub_cats %}
+          <li><i class="ri-check-line"></i> {{ sub.name }}</li>
+          {% endfor %}
+        </ul>
+        <span class="platform-cta">Explore Figma <i class="ri-arrow-right-line"></i></span>
+        <span class="platform-card-count"><strong>7</strong> Figma Categories</span>
+      </a>
+
+      <a href="{% if ai_cat %}{{ ai_cat.get_absolute_url }}{% else %}{% url 'designs:design_list' %}{% endif %}" class="platform-card ai reveal">
+        <div class="platform-card-glow"></div>
+        <div class="platform-card-header">
+          <div class="platform-icon"><i class="ri-ai-generate"></i></div>
+          <h2>AI Resources</h2>
+        </div>
+        <ul class="platform-card-list">
+          {% for sub in ai_sub_cats %}
+          <li><i class="ri-check-line"></i> {{ sub.name }}</li>
+          {% endfor %}
+        </ul>
+        <span class="platform-cta">Explore AI <i class="ri-arrow-right-line"></i></span>
+        <span class="platform-card-count"><strong>6</strong> AI Categories</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 1.5: AI GENERATOR PROMO
+========================================= -->
+<section class="ai-home-section">
+  <div class="container">
+    <div class="ai-home-inner reveal">
+      <div class="ai-home-content">
+        <div class="hero-badge" style="display:inline-flex;margin-bottom:16px;">
+          <i class="ri-sparkling-2-line"></i>
+          AI Design Generator
+        </div>
+        <h2>Generate UI <span>in Seconds</span></h2>
+        <p>Describe the design you want and let AI create it instantly. Dashboards, landing pages, mobile apps, and more.</p>
+
+        <div class="hero-buttons">
+          <a href="{% url 'ai_generator:home' %}" class="btn-premium btn-lg">
+            <i class="ri-ai-generate"></i>
+            Try AI Generator
+          </a>
+          <a href="{% url 'ai_generator:home' %}" class="btn-secondary btn-lg">
+            <i class="ri-sparkling-line"></i>
+            View Prompts
+          </a>
+        </div>
+
+        <div style="display:flex;gap:24px;margin-top:24px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);">
+            <i class="ri-flashlight-line" style="color:var(--gold);"></i> 3 free generations / day
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);">
+            <i class="ri-vip-crown-line" style="color:var(--gold);"></i> Unlimited with Premium
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);">
+            <i class="ri-download-2-line" style="color:var(--gold);"></i> Export PNG, JPG, PDF, SVG
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-home-chat-preview">
+        <div class="ai-home-chat-header">
+          <div class="ai-home-chat-dot" style="background:#EF4444;"></div>
+          <div class="ai-home-chat-dot" style="background:#F59E0B;"></div>
+          <div class="ai-home-chat-dot" style="background:#10B981;"></div>
+          <span style="margin-left:6px;">AI Design Studio</span>
+        </div>
+        <div class="ai-home-chat-body">
+          <div class="ai-home-bubble ai">Hi! What design would you like me to create?</div>
+          <div class="ai-home-bubble user" style="animation-delay:0.2s;">Create a modern SaaS dashboard with analytics</div>
+          <div class="ai-home-bubble ai" style="animation-delay:0.4s;">
+            ✨ Generating your SaaS dashboard...
+            <div class="ai-home-results">
+              <div class="ai-home-result-card">
+                <div class="preview-block" style="background:linear-gradient(135deg,var(--gold-dark),var(--gold));opacity:0.3;"></div>
+                Dashboard
+              </div>
+              <div class="ai-home-result-card">
+                <div class="preview-block" style="background:linear-gradient(135deg,var(--blue),#2563EB);opacity:0.3;"></div>
+                Analytics
+              </div>
+              <div class="ai-home-result-card">
+                <div class="preview-block" style="background:linear-gradient(135deg,var(--success),#059669);opacity:0.3;"></div>
+                Settings
+              </div>
+            </div>
+          </div>
+          <div class="ai-home-bubble user" style="animation-delay:0.6s;">Looking great! Add a dark mode</div>
+          <div class="ai-home-bubble ai" style="animation-delay:0.8s;">✅ Dark mode added. Check the preview!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 2: TRUSTED BY
+  Centered heading + company logo slider
+========================================= -->
+<section class="trust-section section-sm">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Trusted Worldwide</span>
+      <h2>Designers From Top Companies</h2>
+      <p>Thousands of designers and startups use our templates to build products faster.</p>
+    </div>
+
+    <div class="company-slider reveal">
+      <div class="company-track">
+        <span>Google</span>
+        <span>Microsoft</span>
+        <span>Spotify</span>
+        <span>Adobe</span>
+        <span>Figma</span>
+        <span>Stripe</span>
+        <span>Notion</span>
+        <span>Linear</span>
+        <span>Google</span>
+        <span>Microsoft</span>
+        <span>Spotify</span>
+        <span>Adobe</span>
+        <span>Figma</span>
+        <span>Stripe</span>
+        <span>Notion</span>
+        <span>Linear</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 3: BROWSE FIGMA CATEGORIES
+========================================= -->
+{% if figma_sub_cats %}
+<section class="carousel-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="featured-platform-badge figma"><i class="ri-pencil-ruler-2-line"></i> Figma</span>
+        <h2>Figma Categories</h2>
+        <p>Browse Figma UI kits, dashboards, and templates by category.</p>
+      </div>
+      <a href="{% if figma_cat %}{{ figma_cat.get_absolute_url }}{% else %}{% url 'designs:design_list' %}{% endif %}" class="btn-secondary">
+        View All Figma <i class="ri-arrow-right-line"></i>
+      </a>
+    </div>
+
+    <div class="home-cat-grid">
+      {% for sub in figma_sub_cats %}
+      <a href="{% url 'designs:subcategory_detail' 'figma' sub.slug %}" class="home-cat-card reveal">
+        <div class="home-cat-icon">
+          <i class="ri-folder-5-line"></i>
+        </div>
+        <h3>{{ sub.name }}</h3>
+        <span class="home-cat-count">{{ sub.total_count }} Designs</span>
+        <span class="home-cat-link">Browse <i class="ri-arrow-right-line"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- =========================================
+  SECTION 4: BROWSE AI CATEGORIES
+========================================= -->
+{% if ai_sub_cats %}
+<section class="carousel-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="featured-platform-badge ai"><i class="ri-ai-generate"></i> AI</span>
+        <h2>AI Categories</h2>
+        <p>AI-powered UI kits, chatbot interfaces, dashboards and templates.</p>
+      </div>
+      <a href="{% if ai_cat %}{{ ai_cat.get_absolute_url }}{% else %}{% url 'designs:design_list' %}{% endif %}" class="btn-secondary">
+        View All AI <i class="ri-arrow-right-line"></i>
+      </a>
+    </div>
+
+    <div class="home-cat-grid">
+      {% for sub in ai_sub_cats %}
+      <a href="{% url 'designs:subcategory_detail' 'ai' sub.slug %}" class="home-cat-card reveal">
+        <div class="home-cat-icon">
+          <i class="ri-folder-5-line"></i>
+        </div>
+        <h3>{{ sub.name }}</h3>
+        <span class="home-cat-count">{{ sub.total_count }} Designs</span>
+        <span class="home-cat-link">Browse <i class="ri-arrow-right-line"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- =========================================
+  SECTION 5: POPULAR CATEGORIES — FIGMA + AI
+========================================= -->
+<section class="cat-group-section">
+  <div class="container">
+    <div class="cat-group-header reveal">
+      <span class="section-badge">Categories</span>
+      <h2>Browse All Categories</h2>
+      <p>Everything you need for your next project — organized by platform.</p>
+    </div>
+
+    <div class="cat-group-grid">
+      <div class="cat-group-card figma reveal">
+        <div class="cat-group-title">
+          <i class="ri-pencil-ruler-2-line"></i>
+          <h3>Figma</h3>
+        </div>
+        <div class="cat-group-items">
+          {% for sub in figma_sub_cats %}
+          <a href="{% url 'designs:subcategory_detail' 'figma' sub.slug %}" class="cat-group-item"><i class="ri-arrow-right-s-line"></i> {{ sub.name }}</a>
+          {% endfor %}
+        </div>
+        <a href="{% if figma_cat %}{{ figma_cat.get_absolute_url }}{% else %}{% url 'designs:design_list' %}{% endif %}" class="cat-group-cta">
+          Browse All Figma <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+
+      <div class="cat-group-card ai reveal">
+        <div class="cat-group-title">
+          <i class="ri-ai-generate"></i>
+          <h3>AI</h3>
+        </div>
+        <div class="cat-group-items">
+          {% for sub in ai_sub_cats %}
+          <a href="{% url 'designs:subcategory_detail' 'ai' sub.slug %}" class="cat-group-item"><i class="ri-arrow-right-s-line"></i> {{ sub.name }}</a>
+          {% endfor %}
+        </div>
+        <a href="{% if ai_cat %}{{ ai_cat.get_absolute_url }}{% else %}{% url 'designs:design_list' %}{% endif %}" class="cat-group-cta">
+          Browse All AI <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 6: TRENDING THIS WEEK
+========================================= -->
+<section class="carousel-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Trending</span>
+      <h2>Trending This Week</h2>
+      <p>Explore designs loved by thousands of creators worldwide.</p>
+    </div>
+
+    <div class="carousel-container" data-autoplay="true" data-autoplay-interval="4000">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          {% if trending %}
+            {% for design in trending %}
+            <a href="{% url 'designs:design_detail' design.id %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                {% if design.preview_image %}
+                <img src="{{ design.preview_image.url }}" alt="{{ design.title }}">
+                {% else %}
+                <div class="placeholder-preview {% if design.type == 'premium' %}gold{% else %}green{% endif %} sm"><i class="ri-image-line"></i></div>
+                {% endif %}
+                <span class="design-carousel-badge {{ design.type }}">{{ design.type|upper }}</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>{{ design.title }}</h3>
+                <p>{{ design.description|truncatewords:10 }}</p>
+              </div>
+            </a>
+            {% endfor %}
+          {% else %}
+            <a href="{% url 'designs:design_list' %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                <div class="placeholder-preview gold sm"><i class="ri-dashboard-line"></i></div>
+                <span class="design-carousel-badge premium">PREMIUM</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>SaaS Dashboard</h3>
+                <p>Premium analytics interface with 40+ screens.</p>
+              </div>
+            </a>
+            <a href="{% url 'designs:design_list' %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                <div class="placeholder-preview green sm"><i class="ri-currency-line"></i></div>
+                <span class="design-carousel-badge free">FREE</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>Finance App</h3>
+                <p>Modern mobile banking UI with dark mode.</p>
+              </div>
+            </a>
+            <a href="{% url 'designs:design_list' %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                <div class="placeholder-preview gold sm"><i class="ri-bar-chart-line"></i></div>
+                <span class="design-carousel-badge premium">PREMIUM</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>CRM Dashboard</h3>
+                <p>Business management interface with analytics.</p>
+              </div>
+            </a>
+            <a href="{% url 'designs:design_list' %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                <div class="placeholder-preview gold sm"><i class="ri-ai-generate"></i></div>
+                <span class="design-carousel-badge premium">PREMIUM</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>AI SaaS</h3>
+                <p>Clean AI product interface with chat UI.</p>
+              </div>
+            </a>
+            <a href="{% url 'designs:design_list' %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                <div class="placeholder-preview green sm"><i class="ri-store-line"></i></div>
+                <span class="design-carousel-badge free">FREE</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>E-Commerce UI</h3>
+                <p>Shop interface with product grid and cart.</p>
+              </div>
+            </a>
+            <a href="{% url 'designs:design_list' %}" class="trending-carousel-card reveal">
+              <div class="design-carousel-image">
+                <div class="placeholder-preview gold sm"><i class="ri-cloud-line"></i></div>
+                <span class="design-carousel-badge premium">PREMIUM</span>
+              </div>
+              <div class="design-carousel-body">
+                <h3>Cloud Platform</h3>
+                <p>DevOps dashboard with real-time monitoring.</p>
+              </div>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 7: WHY CHOOSE US
+  Bento grid
+========================================= -->
+<section class="bento-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Why Choose Us</span>
+      <h2>Everything You Need In One Marketplace</h2>
+      <p>We provide premium quality Figma and AI design resources for startups, agencies and freelancers with instant access and lifetime updates.</p>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card large reveal">
+        <div>
+          <span class="section-badge">Premium Library</span>
+          <h3 class="mt-2">Save Hundreds of Design Hours</h3>
+          <p>Browse premium dashboards, SaaS templates, mobile UI kits, landing pages and complete design systems crafted by professionals. Every file is organized with Figma auto-layout and components.</p>
+          <a href="{% url 'designs:design_list' %}" class="btn-primary mt-3">
+            Explore Templates <i class="ri-arrow-right-line"></i>
+          </a>
+        </div>
+        <div class="bento-image">
+          <div class="placeholder-bento">
+            <i class="ri-layout-masonry-line"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card reveal">
+        <div class="bento-icon">
+          <i class="ri-flashlight-line"></i>
+        </div>
+        <h3>Instant Download</h3>
+        <p>Download your files immediately after purchase. No waiting, no delays.</p>
+      </div>
+
+      <div class="bento-card reveal">
+        <div class="bento-icon">
+          <i class="ri-palette-line"></i>
+        </div>
+        <h3>Fully Editable</h3>
+        <p>Fully editable Figma files with Auto Layout, components and organized layers.</p>
+      </div>
+
+      <div class="bento-card wide reveal">
+        <div>
+          <div class="bento-icon">
+            <i class="ri-refresh-line"></i>
+          </div>
+          <h3>Lifetime Updates</h3>
+          <p>Get future improvements, new screens and updated components without paying again.</p>
+        </div>
+        <div class="bento-number">24/7</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 8: STATISTICS
+========================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Our Numbers</span>
+      <h2>Trusted By Designers Worldwide</h2>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="500+">0</h3>
+        <p>Premium Templates</p>
+      </div>
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="25000+">0</h3>
+        <p>Total Downloads</p>
+      </div>
+      <div class="stat-card reveal">
+        <h3 class="count" data-count="8000+">0</h3>
+        <p>Happy Customers</p>
+      </div>
+      <div class="stat-card reveal">
+        <h3>4.9<i class="ri-star-fill stat-star"></i></h3>
+        <p>Average Rating</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 9: TESTIMONIALS CAROUSEL
+========================================= -->
+<section class="carousel-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Testimonials</span>
+      <h2>Loved By Designers</h2>
+      <p>Hear from thousands of satisfied designers using DesignStore.</p>
+    </div>
+
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <div class="testimonial-carousel-card reveal">
+            <div class="testimonial-stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+            </div>
+            <p>"Amazing templates. Saved me dozens of hours while designing our SaaS dashboard. The quality is outstanding — every file is perfectly organized with auto-layout and components."</p>
+            <div class="testimonial-user">
+              <div class="avatar-initials purple">AM</div>
+              <div>
+                <h4>Alex Morgan</h4>
+                <span>Product Designer at Linear</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-carousel-card reveal">
+            <div class="testimonial-stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+            </div>
+            <p>"Excellent quality and beautifully organized Figma files. The premium kits are worth every penny. Highly recommended for startups looking to move fast."</p>
+            <div class="testimonial-user">
+              <div class="avatar-initials teal">SA</div>
+              <div>
+                <h4>Sarah Ali</h4>
+                <span>UI Designer at Stripe</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-carousel-card reveal">
+            <div class="testimonial-stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+            </div>
+            <p>"Best UI marketplace I've used. The designs are modern, well-documented, and the unlimited downloads plan is incredible value for agencies."</p>
+            <div class="testimonial-user">
+              <div class="avatar-initials orange">DS</div>
+              <div>
+                <h4>Daniel Smith</h4>
+                <span>Founder at SaaSGrid</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-carousel-card reveal">
+            <div class="testimonial-stars">
+              <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+            </div>
+            <p>"The custom design service is fantastic. Our team needed a unique dashboard layout and they delivered beyond expectations. Fast turnaround too."</p>
+            <div class="testimonial-user">
+              <div class="avatar-initials blue">MJ</div>
+              <div>
+                <h4>Maria Johnson</h4>
+                <span>Lead Designer at Figma</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 10: LATEST BLOG CAROUSEL
+========================================= -->
+<section class="carousel-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-badge">Latest Articles</span>
+        <h2>Learn UI/UX Faster</h2>
+        <p>Tips, tutorials and insights from professional designers.</p>
+      </div>
+      <a href="{% url 'blog:blog_list' %}" class="btn-secondary">
+        View All <i class="ri-arrow-right-line"></i>
+      </a>
+    </div>
+
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <a href="{% url 'blog:blog_list' %}" class="blog-carousel-card reveal">
+            <div class="blog-image">
+              <div class="blog-placeholder purple"><i class="ri-pencil-ruler-2-line"></i></div>
+              <span class="blog-category">UI Design</span>
+            </div>
+            <div class="blog-content">
+              <div class="blog-meta">
+                <span><i class="ri-calendar-line"></i> 12 July 2026</span>
+                <span><i class="ri-time-line"></i> 5 min read</span>
+              </div>
+              <h3>Top UI Design Trends in 2026</h3>
+              <p>Discover the latest UI trends shaping modern products from glassmorphism to neobrutalism.</p>
+              <span class="blog-link">Read More <i class="ri-arrow-right-line"></i></span>
+            </div>
+          </a>
+
+          <a href="{% url 'blog:blog_list' %}" class="blog-carousel-card reveal">
+            <div class="blog-image">
+              <div class="blog-placeholder green"><i class="ri-grid-line"></i></div>
+              <span class="blog-category">Figma</span>
+            </div>
+            <div class="blog-content">
+              <div class="blog-meta">
+                <span><i class="ri-calendar-line"></i> 18 July 2026</span>
+                <span><i class="ri-time-line"></i> 7 min read</span>
+              </div>
+              <h3>Master Figma Auto Layout</h3>
+              <p>Build responsive Figma components like a pro with advanced auto layout techniques.</p>
+              <span class="blog-link">Read More <i class="ri-arrow-right-line"></i></span>
+            </div>
+          </a>
+
+          <a href="{% url 'blog:blog_list' %}" class="blog-carousel-card reveal">
+            <div class="blog-image">
+              <div class="blog-placeholder blue"><i class="ri-bar-chart-box-line"></i></div>
+              <span class="blog-category">SaaS</span>
+            </div>
+            <div class="blog-content">
+              <div class="blog-meta">
+                <span><i class="ri-calendar-line"></i> 25 July 2026</span>
+                <span><i class="ri-time-line"></i> 6 min read</span>
+              </div>
+              <h3>Build Better Dashboards</h3>
+              <p>Improve your admin dashboards using modern UX patterns and data visualization best practices.</p>
+              <span class="blog-link">Read More <i class="ri-arrow-right-line"></i></span>
+            </div>
+          </a>
+
+          <a href="{% url 'blog:blog_list' %}" class="blog-carousel-card reveal">
+            <div class="blog-image">
+              <div class="blog-placeholder gold"><i class="ri-color-filter-line"></i></div>
+              <span class="blog-category">Design</span>
+            </div>
+            <div class="blog-content">
+              <div class="blog-meta">
+                <span><i class="ri-calendar-line"></i> 1 Aug 2026</span>
+                <span><i class="ri-time-line"></i> 4 min read</span>
+              </div>
+              <h3>Color Theory for UI Designers</h3>
+              <p>Master color palettes, contrast, and accessibility in modern interface design.</p>
+              <span class="blog-link">Read More <i class="ri-arrow-right-line"></i></span>
+            </div>
+          </a>
+
+          <a href="{% url 'blog:blog_list' %}" class="blog-carousel-card reveal">
+            <div class="blog-image">
+              <div class="blog-placeholder teal"><i class="ri-speed-line"></i></div>
+              <span class="blog-category">Performance</span>
+            </div>
+            <div class="blog-content">
+              <div class="blog-meta">
+                <span><i class="ri-calendar-line"></i> 8 Aug 2026</span>
+                <span><i class="ri-time-line"></i> 8 min read</span>
+              </div>
+              <h3>Design Systems at Scale</h3>
+              <p>How to build and maintain design systems that scale across multiple products and teams.</p>
+              <span class="blog-link">Read More <i class="ri-arrow-right-line"></i></span>
+            </div>
+          </a>
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 11: PRICING PREVIEW
+========================================= -->
+<section class="premium-cta">
+  <div class="container">
+    <div class="premium-box reveal">
+      <div class="cta-left">
+        <span class="section-badge">Pricing</span>
+        <h2>Premium Resources <span>Without Premium Cost</span></h2>
+        <p>Get access to beautifully crafted Figma UI Kits, SaaS dashboards, mobile apps, AI resources and landing pages. Start free or unlock premium resources anytime.</p>
+        <div class="cta-buttons">
+          <a href="{% url 'designs:design_list' %}" class="btn-primary btn-lg">
+            <i class="ri-rocket-line"></i>
+            Explore Designs
+          </a>
+          <a href="{% url 'subscription:plans' %}" class="btn-secondary btn-lg">
+            <i class="ri-price-tag-3-line"></i>
+            Compare Plans
+          </a>
+        </div>
+      </div>
+
+      <div class="price-card">
+        <div class="price-plan">PRO PLAN</div>
+        <h2>$19 <small>/month</small></h2>
+        <ul>
+          <li><i class="ri-check-line"></i> Unlimited Downloads</li>
+          <li><i class="ri-check-line"></i> Premium UI Kits</li>
+          <li><i class="ri-check-line"></i> Lifetime Updates</li>
+          <li><i class="ri-check-line"></i> Commercial License</li>
+          <li><i class="ri-check-line"></i> Priority Support</li>
+        </ul>
+        <a href="{% url 'accounts:register' %}" class="btn-premium btn-lg">
+          Get Started <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 12: FAQ
+========================================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">FAQ</span>
+      <h2>Frequently Asked Questions</h2>
+      <p>Everything you need to know about DesignStore.</p>
+    </div>
+
+    <div class="faq-box">
+      <div class="faq-item active reveal">
+        <button class="faq-question">
+          Are all templates editable?
+          <span><i class="ri-add-line"></i></span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes, every Figma resource is fully editable and organized with Auto Layout, components and global styles. You can customize colors, typography and layouts effortlessly.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-question">
+          Can I use designs commercially?
+          <span><i class="ri-add-line"></i></span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes. Premium license allows commercial usage including client projects, SaaS products and startup interfaces. Free designs have attribution requirements.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-question">
+          Do you provide updates?
+          <span><i class="ri-add-line"></i></span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes, every purchased template receives free lifetime updates. We continuously improve our resources with new screens, components and design improvements.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-question">
+          Can I request custom UI design?
+          <span><i class="ri-add-line"></i></span>
+        </button>
+        <div class="faq-answer">
+          <p>Absolutely. We offer custom UI/UX design services for startups and businesses. Submit your requirements and our team will provide a quote within 48 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 13: FINAL CTA
+========================================= -->
+<section class="cta-section">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-badge">Get Started</span>
+      <h2>Ready To Build Something Amazing?</h2>
+      <p>Join thousands of designers using premium Figma and AI resources to build better products faster.</p>
+      <div class="hero-buttons">
+        <a href="{% url 'designs:design_list' %}" class="btn-premium btn-lg">
+          <i class="ri-rocket-line"></i>
+          Explore Marketplace
+        </a>
+        <a href="{% url 'subscription:plans' %}" class="btn-secondary btn-lg">
+          <i class="ri-price-tag-3-line"></i>
+          View Pricing
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

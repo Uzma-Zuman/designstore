@@ -1,0 +1,34 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Backup & Restore{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Backup & Restore</h1><p>Database backups and restoration</p></div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:backup_create' %}" class="btn-primary btn-sm" onclick="return confirm('Create a new database backup?')"><i class="ri-database-2-line"></i> Create Backup</a>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in backups %}
+        <tr>
+          <td><strong>{{ b.name }}</strong></td>
+          <td><span class="dash-badge">{{ b.type }}</span></td>
+          <td>{{ b.size|default:"—" }}</td>
+          <td><span class="dash-badge {% if b.status == 'completed' %}completed{% elif b.status == 'failed' %}cancelled{% else %}pending{% endif %}">{{ b.status }}</span></td>
+          <td>{{ b.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <a href="{% url 'dashboard:backup_restore' b.id %}" class="admin-btn-sm" onclick="return confirm('Restore database from this backup? This will overwrite current data.')"><i class="ri-refresh-line"></i> Restore</a>
+            <a href="{% url 'dashboard:backup_delete' b.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete this backup?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:60px;color:var(--text-dim);">No backups yet. Click "Create Backup" to start.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

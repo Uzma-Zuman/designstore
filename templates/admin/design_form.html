@@ -1,0 +1,195 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}{% if is_create %}New Design{% else %}Edit Design{% endif %}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>{% if is_create %}New Design{% else %}Edit Design{% endif %}</h1><p>{% if is_create %}Add a new design to the store{% else %}Update "{{ design.title }}"{% endif %}</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:design_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="admin-tab-nav">
+    <button type="button" class="admin-tab-btn active" data-tab="basic">Basic Info</button>
+    <button type="button" class="admin-tab-btn" data-tab="media">Media</button>
+    <button type="button" class="admin-tab-btn" data-tab="files">Files</button>
+    <button type="button" class="admin-tab-btn" data-tab="pricing">Pricing</button>
+    <button type="button" class="admin-tab-btn" data-tab="seo">SEO</button>
+    <button type="button" class="admin-tab-btn" data-tab="flags">Flags</button>
+  </div>
+
+  <div id="tab-basic" class="admin-tab-content active">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Basic Information</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group"><label>Title</label>{{ form.title }}</div>
+          <div class="dash-form-group"><label>Slug</label>{{ form.slug }}</div>
+          <div class="dash-form-group"><label>Category</label>{{ form.category }}</div>
+          <div class="dash-form-group"><label>Sub Category</label>{{ form.sub_category }}</div>
+          <div class="dash-form-group"><label>Tags</label>{{ form.tags }}</div>
+          <div class="dash-form-group"><label>Designer Name</label>{{ form.designer_name }}</div>
+          <div class="dash-form-group"><label>Version</label>{{ form.version }}</div>
+          <div class="dash-form-group"><label>Compatibility</label>{{ form.compatibility }}</div>
+          <div class="dash-form-group"><label>File Size</label>{{ form.file_size }}</div>
+          <div class="dash-form-group"><label>License</label>{{ form.license }}</div>
+          <div class="dash-form-group"><label>Release Date</label>{{ form.release_date }}</div>
+          <div class="dash-form-group"><label>Status</label>{{ form.status }}</div>
+          <div class="dash-form-group full"><label>Short Description</label>{{ form.short_description }}</div>
+          <div class="dash-form-group full"><label>Description</label>{{ form.description }}</div>
+          <div class="dash-form-group full"><label>Features (JSON)</label>{{ form.features }}</div>
+          <div class="dash-form-group full"><label>What's Included (JSON)</label>{{ form.whats_included }}</div>
+          <div class="dash-form-group full"><label>System Requirements</label>{{ form.system_requirements }}</div>
+          <div class="dash-form-group full"><label>Installation Guide</label>{{ form.installation_guide }}</div>
+          <div class="dash-form-group full"><label>Change Logs</label>{{ form.change_logs }}</div>
+          <div class="dash-form-group full"><label>Version History</label>{{ form.version_history }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-media" class="admin-tab-content">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Media</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group"><label>Preview Image</label>
+            {% if design and design.preview %}<div style="margin-bottom:8px;"><img src="{{ design.preview.url }}" style="max-height:120px;border-radius:var(--radius-sm);" alt="Design Preview" loading="lazy"></div>{% endif %}
+            {{ form.preview }}
+          </div>
+          <div class="dash-form-group"><label>Thumbnail</label>
+            {% if design and design.thumbnail %}<div style="margin-bottom:8px;"><img src="{{ design.thumbnail.url }}" style="max-height:80px;border-radius:var(--radius-sm);" alt="Design Thumbnail" loading="lazy"></div>{% endif %}
+            {{ form.thumbnail }}
+          </div>
+          <div class="dash-form-group"><label>Hero Image</label>{{ form.hero }}</div>
+          <div class="dash-form-group"><label>Cover Image</label>{{ form.cover }}</div>
+          <div class="dash-form-group"><label>Download Preview</label>{{ form.download_image }}</div>
+          <div class="dash-form-group"><label>Figma Thumbnail</label>{{ form.figma_thumbnail }}</div>
+          <div class="dash-form-group"><label>Open Graph Image</label>{{ form.og_image }}</div>
+          <div class="dash-form-group"><label>Video Preview URL</label>{{ form.video_preview }}</div>
+          <div class="dash-form-group"><label>YouTube URL</label>{{ form.youtube_url }}</div>
+          <div class="dash-form-group"><label>Behance URL</label>{{ form.behance_url }}</div>
+          <div class="dash-form-group"><label>Dribbble URL</label>{{ form.dribbble_url }}</div>
+          <div class="dash-form-group"><label>Live Preview URL</label>{{ form.live_preview_url }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-files" class="admin-tab-content">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Download Files</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group"><label>Main Download</label>{{ form.download_file }}</div>
+          <div class="dash-form-group"><label>ZIP File</label>{{ form.zip_file }}</div>
+          <div class="dash-form-group"><label>RAR File</label>{{ form.rar_file }}</div>
+          <div class="dash-form-group"><label>Figma (FIG)</label>{{ form.fig_file }}</div>
+          <div class="dash-form-group"><label>Documentation</label>{{ form.documentation_file }}</div>
+          <div class="dash-form-group"><label>Fonts</label>{{ form.fonts_file }}</div>
+          <div class="dash-form-group"><label>Assets</label>{{ form.assets_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>XD File</label>{{ form.xd_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>Sketch File</label>{{ form.sketch_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>PSD File</label>{{ form.psd_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>AI File</label>{{ form.ai_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>SVG File</label>{{ form.svg_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>PDF File</label>{{ form.pdf_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>PNG File</label>{{ form.png_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>JPG File</label>{{ form.jpg_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>JPEG File</label>{{ form.jpeg_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>WebP File</label>{{ form.webp_file }}</div>
+          <div class="dash-form-group" style="display:none;"><label>JSON File</label>{{ form.json_file }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>External Links</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group"><label>Figma Link</label>{{ form.figma_link }}</div>
+          <div class="dash-form-group"><label>Google Drive Link</label>{{ form.google_drive_link }}</div>
+          <div class="dash-form-group"><label>Dropbox Link</label>{{ form.dropbox_link }}</div>
+          <div class="dash-form-group"><label>Mega Link</label>{{ form.mega_link }}</div>
+          <div class="dash-form-group"><label>External Download Link</label>{{ form.external_download_link }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-pricing" class="admin-tab-content">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Pricing & Stats</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group"><label>Type</label>{{ form.type }}</div>
+          <div class="dash-form-group"><label>Price</label>{{ form.price }}</div>
+          <div class="dash-form-group"><label>Discount</label>{{ form.discount }}</div>
+          <div class="dash-form-group"><label>Download Count</label>{{ form.downloads }}</div>
+          <div class="dash-form-group"><label>View Count</label>{{ form.view_count }}</div>
+          <div class="dash-form-group"><label>Wishlist Count</label>{{ form.wishlist_count }}</div>
+          <div class="dash-form-group"><label>Rating</label>{{ form.rating_avg }}</div>
+          <div class="dash-form-group"><label>Total Reviews</label>{{ form.rating_count }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-seo" class="admin-tab-content">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>SEO Settings</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          <div class="dash-form-group full"><label>SEO Title</label>{{ form.seo_title }}</div>
+          <div class="dash-form-group full"><label>SEO Description</label>{{ form.seo_description }}</div>
+          <div class="dash-form-group full"><label>Keywords</label>{{ form.seo_keywords }}</div>
+          <div class="dash-form-group"><label>Canonical URL</label>{{ form.canonical_url }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-flags" class="admin-tab-content">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Toggles & Badges</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="dash-form-group"><label>Active</label>{{ form.is_active }}</div>
+          <div class="dash-form-group"><label>Featured</label>{{ form.is_featured }}</div>
+          <div class="dash-form-group"><label>Trending</label>{{ form.is_trending }}</div>
+          <div class="dash-form-group"><label>New</label>{{ form.is_new }}</div>
+          <div class="dash-form-group"><label>On Sale</label>{{ form.is_on_sale }}</div>
+          <div class="dash-form-group"><label>Premium Badge</label>{{ form.is_premium }}</div>
+          <div class="dash-form-group"><label>Popular</label>{{ form.is_popular }}</div>
+          <div class="dash-form-group"><label>Show on Homepage</label>{{ form.show_on_homepage }}</div>
+          <div class="dash-form-group"><label>Badge Featured</label>{{ form.badge_featured }}</div>
+          <div class="dash-form-group"><label>Badge Trending</label>{{ form.badge_trending }}</div>
+          <div class="dash-form-group"><label>Badge New</label>{{ form.badge_new }}</div>
+          <div class="dash-form-group"><label>Badge Sale</label>{{ form.badge_sale }}</div>
+          <div class="dash-form-group"><label>Badge Premium</label>{{ form.badge_premium }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions" style="margin-top:24px;display:flex;gap:12px;">
+    <button type="submit" class="btn-primary">{% if is_create %}Create Design{% else %}Save Changes{% endif %}</button>
+    <a href="{% url 'dashboard:design_list' %}" class="admin-btn-sm" style="padding:10px 20px;">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block admin_extra_js %}
+<script>
+(function() {
+  var tabs = document.querySelectorAll('.admin-tab-btn');
+  tabs.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-tab-content').forEach(function(c) { c.classList.remove('active'); });
+      var tabId = 'tab-' + btn.dataset.tab;
+      document.getElementById(tabId).classList.add('active');
+    });
+  });
+})();
+</script>
+{% endblock %}

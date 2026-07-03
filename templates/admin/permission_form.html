@@ -1,0 +1,26 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}New Permission{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>New Permission</h1></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:permission_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="dash-form-grid">
+        {% for field in form %}
+        <div class="dash-form-group full">
+          <label>{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions" style="margin-top:24px;">
+        <button type="submit" class="btn-primary">Create Permission</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

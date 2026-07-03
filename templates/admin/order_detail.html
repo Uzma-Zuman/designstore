@@ -1,0 +1,80 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Order #{{ order.id }}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <h1>Order #{{ order.id }}</h1>
+    <p>Placed {{ order.created_at|date:"F d, Y H:i" }} by {{ order.user.username }} · {{ order.billing_email|default:order.user.email }}</p>
+  </div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:order_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a>
+    <a href="{% url 'dashboard:order_delete' order.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete this order?')"><i class="ri-delete-bin-line"></i> Delete</a>
+  </div>
+</div>
+
+<div class="admin-content-grid single">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Order Items</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>Price</th></tr></thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr><td>{{ item.design.title }}</td><td>${{ item.price }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:600;"><td>Subtotal</td><td>${{ order.subtotal }}</td></tr>
+          {% if order.discount %}<tr><td>Discount</td><td>-${{ order.discount }}</td></tr>{% endif %}
+          <tr style="font-weight:700;color:var(--gold);"><td>Total</td><td>${{ order.total }}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-content-grid">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Order Details</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid" style="grid-template-columns:1fr 1fr;">
+          <div><small style="color:var(--text-dim);">Status</small><p><span class="dash-badge {{ order.status }}">{{ order.status }}</span></p></div>
+          <div><small style="color:var(--text-dim);">Payment Method</small><p>{{ order.payment_method|default:"—" }}</p></div>
+          <div><small style="color:var(--text-dim);">Billing Name</small><p>{{ order.billing_name|default:"—" }}</p></div>
+          <div><small style="color:var(--text-dim);">Billing Email</small><p>{{ order.billing_email|default:"—" }}</p></div>
+          <div><small style="color:var(--text-dim);">Coupon</small><p>{{ order.coupon.code|default:"None" }}</p></div>
+          <div><small style="color:var(--text-dim);">Notes</small><p>{{ order.notes|default:"—" }}</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Update Status</h3></div>
+      <div class="admin-card-body">
+        <form method="post" action="{% url 'dashboard:order_update_status' order.id %}">
+          {% csrf_token %}
+          <div class="dash-form-group">
+            <label>New Status</label>
+            <select name="status" style="width:100%;">
+              {% for key, label in order.STATUS_CHOICES %}
+              <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-actions" style="margin-top:16px;"><button type="submit" class="btn-primary btn-sm">Update Status</button></div>
+        </form>
+      </div>
+      {% if order.payments.all %}
+      <div class="admin-card-header" style="border-top:1px solid var(--border-default);"><h3>Payments</h3></div>
+      <div class="admin-card-body">
+        {% for p in order.payments.all %}
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-default);font-size:13px;">
+          <span>${{ p.amount }} via {{ p.method }}</span>
+          <span class="dash-badge {% if p.status == 'completed' %}completed{% endif %}" style="font-size:10px;">{{ p.status }}</span>
+          <span style="color:var(--text-dim);">{{ p.created_at|date:"M d H:i" }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Download History{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Download History</h1><p>All user downloads</p></div>
+  <div class="admin-header-right">
+    <form method="get" class="search-form-inline">
+      <input type="text" name="q" placeholder="Search..." value="{{ request.GET.q }}" class="form-input" style="width:200px;">
+      <select name="subscription_status" class="form-input" style="width:auto;">
+        <option value="">All</option>
+        <option value="premium" {% if request.GET.subscription_status == 'premium' %}selected{% endif %}>Premium</option>
+        <option value="free" {% if request.GET.subscription_status == 'free' %}selected{% endif %}>Free</option>
+      </select>
+      <button type="submit" class="btn-primary btn-sm"><i class="ri-search-line"></i></button>
+    </form>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>User</th><th>Design</th><th>File</th><th>Type</th><th>Status</th><th>IP</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for d in downloads %}
+        <tr>
+          <td><a href="{% url 'dashboard:user_detail' d.user.id %}">{{ d.user.username }}</a></td>
+          <td><a href="{% url 'dashboard:design_edit' d.design.id %}">{{ d.design.title|truncatechars:30 }}</a></td>
+          <td>{{ d.file_name|truncatechars:25 }}</td>
+          <td><span class="dash-badge">{{ d.file_type }}</span></td>
+          <td><span class="dash-badge {% if d.is_premium %}completed{% else %}pending{% endif %}">{% if d.is_premium %}Premium{% else %}Free{% endif %}</span></td>
+          <td class="text-muted">{{ d.ip_address }}</td>
+          <td class="text-muted">{{ d.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;padding:60px;color:var(--text-dim);">No downloads recorded</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}My AI Designs | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>My AI Designs</h1>
+    <p>All your generated designs in one place</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Toolbar -->
+    <div class="ai-myd-toolbar">
+      <div class="ai-myd-toolbar-left">
+        <a href="{% url 'ai_generator:home' %}" class="btn-primary btn-sm"><i class="ri-ai-generate"></i> New Design</a>
+        <a href="{% url 'ai_generator:prompt_library' %}" class="btn-secondary btn-sm"><i class="ri-bookmark-line"></i> Prompts</a>
+      </div>
+      <div class="ai-myd-toolbar-right">
+        <div class="ai-myd-search">
+          <i class="ri-search-line"></i>
+          <input type="text" id="designSearch" placeholder="Search designs..." value="{{ search }}" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="ai-myd-filters">
+      <div class="ai-myd-filter-group">
+        <a href="{% url 'ai_generator:my_designs' %}" class="ai-myd-filter-chip {% if not current_type and not current_favorite and not current_collection %}active{% endif %}">All</a>
+        <a href="{% url 'ai_generator:my_designs' %}?favorite=1" class="ai-myd-filter-chip {% if current_favorite == '1' %}active{% endif %}"><i class="ri-heart-fill"></i> Favorites</a>
+        {% for key, label in design_types %}
+        <a href="{% url 'ai_generator:my_designs' %}?type={{ key }}" class="ai-myd-filter-chip {% if current_type == key %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </div>
+      <div class="ai-myd-filter-group">
+        <select id="sortSelect" class="ai-myd-select">
+          <option value="-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Newest</option>
+          <option value="created_at" {% if current_sort == 'created_at' %}selected{% endif %}>Oldest</option>
+          <option value="-downloads" {% if current_sort == '-downloads' %}selected{% endif %}>Most Downloaded</option>
+          <option value="prompt" {% if current_sort == 'prompt' %}selected{% endif %}>A-Z</option>
+        </select>
+        {% if collections %}
+        <select id="collectionSelect" class="ai-myd-select">
+          <option value="">All Collections</option>
+          {% for c in collections %}
+          <option value="{{ c.id }}" {% if current_collection == c.id|slugify %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Designs Grid -->
+    {% if designs %}
+    <div class="grid-4" id="designsGrid">
+      {% for d in designs %}
+      <div class="design-card" data-design-id="{{ d.id }}">
+        <div class="design-card-preview" onclick="window.location='{% url 'ai_generator:design_detail' d.id %}'">
+          <i class="ri-ai-generate"></i>
+          <span class="design-card-type">{{ d.get_design_type_display }}</span>
+        </div>
+        <div class="design-card-body">
+          <h4 class="design-card-title">{{ d.prompt|truncatechars:45 }}</h4>
+          <div class="design-card-meta">
+            <span>{{ d.created_at|date:"M d, Y" }}</span>
+            <span><i class="ri-download-2-line"></i> {{ d.downloads }}</span>
+            {% if d.is_saved %}<span class="design-card-badge saved">Saved</span>{% endif %}
+            {% if d.is_favorite %}<span class="design-card-badge favorite"><i class="ri-heart-fill"></i></span>{% endif %}
+          </div>
+          <div class="design-card-actions">
+            <a href="{% url 'ai_generator:design_detail' d.id %}" class="btn-primary btn-sm">Open</a>
+            <button class="btn-ghost btn-sm favorite-btn" data-id="{{ d.id }}">
+              <i class="ri-heart-{{ 'fill' if d.is_favorite else 'line' }}"></i>
+            </button>
+            <form method="post" action="{% url 'ai_generator:delete_design' d.id %}" class="ai-myd-inline-form" data-ajax="1">
+              {% csrf_token %}
+              <button type="submit" class="btn-ghost btn-sm" onclick="return confirm('Delete this design?')">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if designs.paginator.num_pages > 1 %}
+    <div class="ai-myd-pagination">
+      {% if designs.has_previous %}
+      <a href="?page={{ designs.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}" class="btn-secondary btn-sm"><i class="ri-arrow-left-line"></i> Previous</a>
+      {% endif %}
+      <span class="ai-myd-page-info">Page {{ designs.number }} of {{ designs.paginator.num_pages }}</span>
+      {% if designs.has_next %}
+      <a href="?page={{ designs.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}" class="btn-secondary btn-sm">Next <i class="ri-arrow-right-line"></i></a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="dash-empty">
+      <i class="ri-ai-generate"></i>
+      <h4>No Designs Yet</h4>
+      <p>Generate your first AI design and it will appear here.</p>
+      <a href="{% url 'ai_generator:home' %}" class="btn-primary btn-lg">
+        <i class="ri-sparkling-line"></i> Generate a Design
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  var searchInput = document.getElementById('designSearch');
+  var sortSelect = document.getElementById('sortSelect');
+  var collectionSelect = document.getElementById('collectionSelect');
+  if (!searchInput) return;
+
+  function reloadWithFilters() {
+    var params = new URLSearchParams(window.location.search);
+    var q = searchInput.value.trim();
+    if (q) { params.set('search', q); } else { params.delete('search'); }
+    if (sortSelect) { params.set('sort', sortSelect.value); }
+    if (collectionSelect && collectionSelect.value) { params.set('collection', collectionSelect.value); } else { params.delete('collection'); }
+    window.location.search = params.toString();
+  }
+
+  var debounceTimer;
+  searchInput.addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(reloadWithFilters, 400);
+  });
+
+  if (sortSelect) sortSelect.addEventListener('change', reloadWithFilters);
+  if (collectionSelect) collectionSelect.addEventListener('change', reloadWithFilters);
+
+  // Favorite buttons
+  document.querySelectorAll('.favorite-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var id = this.dataset.id;
+      fetch('/ai-generator/api/design/' + id + '/favorite/', {
+        method: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest'}
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.status === 'ok') {
+          var icon = btn.querySelector('i');
+          icon.className = d.is_favorite ? 'ri-heart-fill' : 'ri-heart-line';
+        }
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

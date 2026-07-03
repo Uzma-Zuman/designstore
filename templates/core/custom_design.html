@@ -1,0 +1,122 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Custom Figma & AI Design Request | DesignStore{% endblock %}
+{% block meta_description %}Request custom Figma UI kits, AI design resources, dashboard templates or landing pages tailored to your brand. Our professional designers will create exactly what you need.{% endblock %}
+{% block meta_keywords %}custom figma design, custom ai design, bespoke ui kits, custom dashboard design, tailored design resources{% endblock %}
+
+{% block og_title %}Custom Design Request — Figma & AI | DesignStore{% endblock %}
+{% block og_description %}Get custom Figma UI kits and AI design resources tailored to your brand and project requirements.{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Custom Design Request</h1>
+    <p>Tell us about your project and get a personalized quote</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="custom-design-layout">
+      <div class="custom-design-info">
+        <h2>How It Works</h2>
+        <div class="custom-step">
+          <div class="custom-step-num">1</div>
+          <div>
+            <h4>Describe Your Project</h4>
+            <p>Fill out the form with details about your design needs, budget, and timeline.</p>
+          </div>
+        </div>
+        <div class="custom-step">
+          <div class="custom-step-num">2</div>
+          <div>
+            <h4>Get a Quote</h4>
+            <p>We'll review your request and provide a customized quote within 24 hours.</p>
+          </div>
+        </div>
+        <div class="custom-step">
+          <div class="custom-step-num">3</div>
+          <div>
+            <h4>Receive Your Design</h4>
+            <p>Once approved, we'll deliver high-quality Figma files tailored to your needs.</p>
+          </div>
+        </div>
+
+        <div class="custom-design-benefits">
+          <h3>Why Choose Us?</h3>
+          <ul>
+            <li><i class="ri-checkbox-circle-fill"></i> Experienced UI/UX designers</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Fast turnaround times</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Unlimited revisions</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Figma source files included</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Dedicated support</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="custom-design-form-wrap">
+        <form method="post" enctype="multipart/form-data" action="{% url 'custom_orders:create_order' %}">
+          {% csrf_token %}
+
+          <div class="dash-form-grid">
+            <div class="dash-form-group full">
+              <label for="project_type">Project Type</label>
+              <select name="project_type" id="project_type" class="input" required>
+                <option value="">Select a project type</option>
+                <option value="web">Website</option>
+                <option value="mobile">Mobile App</option>
+                <option value="dashboard">Dashboard</option>
+                <option value="saas">SaaS Application</option>
+                <option value="landing">Landing Page</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="dash-form-group">
+              <label for="budget">Budget Range</label>
+              <input type="text" name="budget" id="budget" class="input" placeholder="$500 - $2000" required>
+            </div>
+            <div class="dash-form-group">
+              <label for="deadline">Desired Deadline</label>
+              <input type="date" name="deadline" id="deadline" class="input" required>
+            </div>
+            <div class="dash-form-group full">
+              <label for="description">Project Description</label>
+              <textarea name="description" id="description" class="input contact-textarea" placeholder="Describe your project in detail: goals, features, design preferences, target audience..." required></textarea>
+            </div>
+            <div class="dash-form-group full">
+              <label for="reference_file">Reference Files (optional)</label>
+              <input type="file" name="reference_file" id="reference_file" class="input-file">
+              <p class="text-muted file-hint">Upload any reference images, wireframes, or documents</p>
+            </div>
+            {% if not user.is_authenticated %}
+              <div class="dash-form-group">
+                <label for="contact_email">Email Address</label>
+                <input type="email" name="contact_email" id="contact_email" class="input" placeholder="john@example.com" required>
+              </div>
+              <div class="dash-form-group">
+                <label for="contact_phone">Phone (optional)</label>
+                <input type="text" name="contact_phone" id="contact_phone" class="input" placeholder="+1 (555) 000-0000">
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary btn-block"><i class="ri-send-plane-2-line"></i> Submit Design Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+<div id="upgradeModal" class="modal-overlay" style="display:none">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3 id="upgradeModalTitle">Upgrade Required</h3>
+      <button class="modal-close" onclick="closeUpgradeModal()"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="upgrade-icon"><i class="ri-vip-crown-2-fill"></i></div>
+      <p id="upgradeModalMessage" class="upgrade-message">You've reached the limit for this action.</p>
+      <div id="upgradeModalPlans" class="upgrade-plans-mini">
+        <div class="upgrade-loader">Loading plans...</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeUpgradeModal()">Maybe Later</button>
+      <a href="{% url 'subscription:plans' %}" class="btn-premium" id="upgradeModalBtn">View Plans <i class="ri-arrow-right-line"></i></a>
+    </div>
+  </div>
+</div>
+
+<script>
+function closeUpgradeModal() {
+  document.getElementById('upgradeModal').style.display = 'none';
+}
+
+function showUpgradeModal(message, reason, upgradeData) {
+  var m = document.getElementById('upgradeModal');
+  document.getElementById('upgradeModalMessage').textContent = message || 'Upgrade your plan to continue.';
+  var plansContainer = document.getElementById('upgradeModalPlans');
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/subscription/plans/?format=json', true);
+  xhr.onload = function() {
+    if (xhr.status === 200) { try {
+      var data = JSON.parse(xhr.responseText);
+      if (data.plans && data.plans.length) {
+        plansContainer.innerHTML = data.plans.filter(function(p) { return p.price_monthly > 0; }).map(function(p) {
+          return '<div class="upgrade-plan-card' + (p.is_popular ? ' popular' : '') + '">' +
+            '<h4>' + p.name + '</h4>' +
+            '<div class="upgrade-plan-price">$' + p.price_monthly + '<span>/mo</span></div>' +
+            '<a href="/subscription/' + p.slug + '/subscribe/" class="btn-premium btn-sm">Upgrade</a>' +
+            '</div>';
+        }).join('');
+      } else { plansContainer.innerHTML = '<p class="text-muted">No upgrade plans available.</p>'; }
+    } catch(e) { plansContainer.innerHTML = '<a href="/subscription/plans/" class="btn-premium">View Plans</a>'; } }
+    else { plansContainer.innerHTML = '<a href="/subscription/plans/" class="btn-premium">View Plans</a>'; }
+  };
+  xhr.onerror = function() { plansContainer.innerHTML = '<a href="/subscription/plans/" class="btn-premium">View Plans</a>'; };
+  xhr.send();
+  m.style.display = 'flex';
+}
+
+document.addEventListener('click', function(e) {
+  var m = document.getElementById('upgradeModal');
+  if (e.target === m) closeUpgradeModal();
+});
+</script>

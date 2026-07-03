@@ -1,0 +1,55 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Users{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Users</h1><p>Manage registered users — {{ users.count }} total</p></div>
+  <div class="admin-header-right">
+    <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="admin-search-bar"><i class="ri-search-line"></i><input type="text" name="q" placeholder="Search users..." value="{{ request.GET.q }}"></div>
+      <select name="role" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Roles</option>
+        <option value="admin" {% if request.GET.role == 'admin' %}selected{% endif %}>Admin</option>
+        <option value="user" {% if request.GET.role == 'user' %}selected{% endif %}>User</option>
+        <option value="premium" {% if request.GET.role == 'premium' %}selected{% endif %}>Premium</option>
+      </select>
+      <select name="status" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Status</option>
+        <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Suspended</option>
+      </select>
+    </form>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Username</th><th>Email</th><th>Name</th><th>Role</th><th>Premium</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><strong>{{ u.username }}</strong></td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td>{{ u.first_name }} {{ u.last_name }}</td>
+          <td>{% if u.is_superuser %}<span class="dash-badge completed">Superadmin</span>{% elif u.is_staff %}<span class="dash-badge processing">Staff</span>{% else %}User{% endif %}</td>
+          <td>{% if u.profile.is_premium %}<span class="dash-badge completed">Premium</span>{% else %}<span style="color:var(--text-dim);">—</span>{% endif %}</td>
+          <td><span class="dash-badge {% if u.is_active %}completed{% else %}cancelled{% endif %}">{% if u.is_active %}active{% else %}suspended{% endif %}</span></td>
+          <td>{{ u.date_joined|date:"M Y" }}</td>
+          <td>
+            <div class="admin-action-group">
+              <a href="{% url 'dashboard:user_detail' u.id %}" class="admin-btn-sm" title="View"><i class="ri-eye-line"></i></a>
+              <a href="{% url 'dashboard:user_edit' u.id %}" class="admin-btn-sm" title="Edit"><i class="ri-edit-line"></i></a>
+              <a href="{% url 'dashboard:user_toggle_active' u.id %}" class="admin-btn-sm {% if u.is_active %}danger{% else %}success{% endif %}" title="{% if u.is_active %}Suspend{% else %}Activate{% endif %}">
+                {% if u.is_active %}<i class="ri-forbid-line"></i>{% else %}<i class="ri-check-line"></i>{% endif %}
+              </a>
+              <a href="{% url 'dashboard:user_reset_password' u.id %}" class="admin-btn-sm" title="Reset Password"><i class="ri-lock-line"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;padding:60px;color:var(--text-dim);">No users found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

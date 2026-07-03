@@ -1,0 +1,26 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}{% if is_create %}New Blog Category{% else %}Edit Blog Category{% endif %}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>{% if is_create %}New Blog Category{% else %}Edit Blog Category{% endif %}</h1></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:blog_category_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="dash-form-grid">
+        {% for field in form %}
+        <div class="dash-form-group">
+          <label>{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions" style="margin-top:24px;">
+        <button type="submit" class="btn-primary">{% if is_create %}Create{% else %}Save Changes{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

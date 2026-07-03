@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block admin_title %}Admin Panel{% endblock %} | DesignStore</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <style>
+    .admin-page { padding-top: 0; }
+    .admin-page main#mainContent { max-width: none; padding: 0; }
+    body { background: var(--bg-primary); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-page">
+  <button id="adminSidebarToggle" class="admin-sidebar-toggle" aria-label="Toggle sidebar">
+    <i class="ri-menu-line"></i>
+  </button>
+  <div id="adminOverlay" class="sidebar-overlay"></div>
+
+  <div class="admin-layout">
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="admin-sidebar-brand">
+        <i class="ri-store-2-fill"></i>
+        <div>
+          <h2>DesignStore</h2>
+          <span>Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-section">Dashboard</div>
+        <a href="{% url 'dashboard:index' %}" class="admin-nav-link {% if active_section == 'dashboard' %}active{% endif %}">
+          <i class="ri-dashboard-3-line"></i> Dashboard
+        </a>
+
+        <div class="admin-nav-section">Users</div>
+        <a href="{% url 'dashboard:user_list' %}" class="admin-nav-link {% if active_section == 'users' %}active{% endif %}">
+          <i class="ri-group-line"></i> Users
+        </a>
+        <a href="{% url 'dashboard:role_list' %}" class="admin-nav-link {% if active_section == 'roles' %}active{% endif %}">
+          <i class="ri-shield-user-line"></i> Roles & Permissions
+        </a>
+
+        <div class="admin-nav-section">Content</div>
+        <a href="{% url 'dashboard:category_list' %}" class="admin-nav-link {% if active_section == 'categories' %}active{% endif %}">
+          <i class="ri-folder-5-line"></i> Categories
+        </a>
+        <a href="{% url 'dashboard:subcategory_list' %}" class="admin-nav-link {% if active_section == 'subcategories' %}active{% endif %}">
+          <i class="ri-folder-4-line"></i> Sub Categories
+        </a>
+        <a href="{% url 'dashboard:design_list' %}" class="admin-nav-link {% if active_section == 'designs' %}active{% endif %}">
+          <i class="ri-pencil-ruler-2-line"></i> Designs
+        </a>
+        <a href="{% url 'dashboard:design_list' %}?type=free" class="admin-nav-link"><i class="ri-gift-line"></i> Free UI Kits</a>
+        <a href="{% url 'dashboard:design_list' %}?type=premium" class="admin-nav-link"><i class="ri-vip-crown-line"></i> Premium UI Kits</a>
+        <a href="{% url 'dashboard:design_list' %}?is_trending=true" class="admin-nav-link"><i class="ri-fire-line"></i> Trending Designs</a>
+        <a href="{% url 'dashboard:design_list' %}?is_featured=true" class="admin-nav-link"><i class="ri-star-line"></i> Featured Designs</a>
+
+        <div class="admin-nav-section">Blog</div>
+        <a href="{% url 'dashboard:blog_list' %}" class="admin-nav-link {% if active_section == 'blog' %}active{% endif %}"><i class="ri-article-line"></i> Blogs</a>
+        <a href="{% url 'dashboard:blog_category_list' %}" class="admin-nav-link {% if active_section == 'blog_categories' %}active{% endif %}"><i class="ri-price-tag-3-line"></i> Blog Categories</a>
+
+        <div class="admin-nav-section">Sales</div>
+        <a href="{% url 'dashboard:order_list' %}" class="admin-nav-link {% if active_section == 'orders' %}active{% endif %}"><i class="ri-shopping-bag-4-line"></i> Orders</a>
+        <a href="{% url 'dashboard:payment_list' %}" class="admin-nav-link {% if active_section == 'payments' %}active{% endif %}"><i class="ri-bank-card-line"></i> Payments</a>
+        <a href="{% url 'dashboard:coupon_list' %}" class="admin-nav-link {% if active_section == 'coupons' %}active{% endif %}"><i class="ri-coupon-3-line"></i> Coupons</a>
+        <a href="{% url 'dashboard:subscription_list' %}" class="admin-nav-link {% if active_section == 'subscriptions' %}active{% endif %}"><i class="ri-vip-crown-2-line"></i> Subscriptions</a>
+
+        <div class="admin-nav-section">Engagement</div>
+        <a href="{% url 'dashboard:review_list' %}" class="admin-nav-link {% if active_section == 'reviews' %}active{% endif %}"><i class="ri-chat-3-line"></i> Reviews</a>
+        <a href="{% url 'dashboard:testimonial_list' %}" class="admin-nav-link {% if active_section == 'testimonials' %}active{% endif %}"><i class="ri-quote-text"></i> Testimonials</a>
+
+        <div class="admin-nav-section">Inquiries</div>
+        <a href="{% url 'dashboard:newsletter_list' %}" class="admin-nav-link {% if active_section == 'newsletter' %}active{% endif %}"><i class="ri-mail-send-line"></i> Newsletter</a>
+        <a href="{% url 'dashboard:contact_list' %}" class="admin-nav-link {% if active_section == 'contacts' %}active{% endif %}"><i class="ri-mail-line"></i> Contact Messages</a>
+        <a href="{% url 'dashboard:custom_order_list' %}" class="admin-nav-link {% if active_section == 'custom_orders' %}active{% endif %}"><i class="ri-tools-line"></i> Custom Design Requests</a>
+
+        <div class="admin-nav-section">System</div>
+        <a href="{% url 'dashboard:notification_list_admin' %}" class="admin-nav-link {% if active_section == 'notifications' %}active{% endif %}"><i class="ri-notification-4-line"></i> Notifications</a>
+        <a href="{% url 'dashboard:analytics' %}" class="admin-nav-link {% if active_section == 'analytics' %}active{% endif %}"><i class="ri-bar-chart-2-line"></i> Analytics</a>
+        <a href="{% url 'dashboard:download_stats' %}" class="admin-nav-link {% if active_section == 'download_analytics' %}active{% endif %}"><i class="ri-download-cloud-2-line"></i> Download Stats</a>
+        <a href="{% url 'dashboard:download_history_list' %}" class="admin-nav-link {% if active_section == 'download_analytics' %}active{% endif %}"><i class="ri-file-list-3-line"></i> Download History</a>
+        <a href="{% url 'dashboard:seo_manager' %}" class="admin-nav-link {% if active_section == 'seo' %}active{% endif %}"><i class="ri-search-eye-line"></i> SEO Manager</a>
+        <a href="{% url 'dashboard:media_library' %}" class="admin-nav-link {% if active_section == 'media' %}active{% endif %}"><i class="ri-gallery-line"></i> Media Library</a>
+        <a href="{% url 'dashboard:settings' %}" class="admin-nav-link {% if active_section == 'settings' %}active{% endif %}"><i class="ri-settings-4-line"></i> Website Settings</a>
+        <a href="{% url 'dashboard:appearance' %}" class="admin-nav-link {% if active_section == 'appearance' %}active{% endif %}"><i class="ri-palette-line"></i> Appearance</a>
+
+        <div class="admin-nav-section">Management</div>
+        <a href="{% url 'dashboard:navigation_manager' %}" class="admin-nav-link {% if active_section == 'navigation' %}active{% endif %}"><i class="ri-menu-line"></i> Navigation Menu</a>
+        <a href="{% url 'dashboard:homepage_manager' %}" class="admin-nav-link {% if active_section == 'homepage' %}active{% endif %}"><i class="ri-layout-line"></i> Homepage Manager</a>
+        <a href="{% url 'dashboard:footer_manager' %}" class="admin-nav-link {% if active_section == 'footer' %}active{% endif %}"><i class="ri-home-4-line"></i> Footer Manager</a>
+        <a href="{% url 'dashboard:faq_list' %}" class="admin-nav-link {% if active_section == 'faq' %}active{% endif %}"><i class="ri-question-answer-line"></i> FAQ Manager</a>
+        <a href="{% url 'dashboard:pricing_plan_list' %}" class="admin-nav-link {% if active_section == 'pricing_plans' %}active{% endif %}"><i class="ri-money-dollar-circle-line"></i> Pricing Plans</a>
+
+        <div class="admin-nav-section">Maintenance</div>
+        <a href="{% url 'dashboard:system_logs' %}" class="admin-nav-link {% if active_section == 'system_logs' %}active{% endif %}"><i class="ri-file-list-3-line"></i> System Logs</a>
+        <a href="{% url 'dashboard:backup_list' %}" class="admin-nav-link {% if active_section == 'backup' %}active{% endif %}"><i class="ri-database-2-line"></i> Backup & Restore</a>
+
+        <div class="admin-nav-section"></div>
+        <a href="/" class="admin-nav-link" target="_blank"><i class="ri-external-link-line"></i> View Site</a>
+        <a href="{% url 'accounts:logout' %}" class="admin-nav-link danger"><i class="ri-logout-box-r-line"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="admin-alert admin-alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block admin_content %}{% endblock %}
+    </main>
+  </div>
+
+<script>
+(function() {
+  var s = document.getElementById('adminSidebar'), o = document.getElementById('adminOverlay'), t = document.getElementById('adminSidebarToggle');
+  if (t) t.addEventListener('click', function() { s.classList.toggle('open'); o.classList.toggle('active'); });
+  if (o) o.addEventListener('click', function() { s.classList.remove('open'); o.classList.remove('active'); });
+  document.querySelectorAll('.admin-nav-link').forEach(function(l) { l.addEventListener('click', function() { if (window.innerWidth <= 992) { s.classList.remove('open'); o.classList.remove('active'); } }); });
+})();
+</script>
+{% block admin_extra_js %}{% endblock %}
+</body>
+</html>

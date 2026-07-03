@@ -1,0 +1,357 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}AI Design Studio | DesignStore{% endblock %}
+
+{% block meta_description %}Generate premium UI designs with AI. Describe your vision and get production-ready interfaces in seconds.{% endblock %}
+
+{% block extra_css %}
+<style>
+  {% if user.is_authenticated %}
+  .navbar, .footer, #scrollTop, .ai-float-btn, .bg-glow { display: none !important; }
+  .ai-workspace { margin-top: 0 !important; }
+  {% endif %}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+
+<div class="ai-workspace" id="aiWorkspace">
+
+  <!-- MOBILE HEADER -->
+  <div class="ai-mobile-top">
+    <button id="mobileSidebarToggle" class="ai-mobile-icon" aria-label="Toggle sidebar"><i class="ri-menu-line"></i></button>
+    <span class="ai-mobile-logo"><i class="ri-ai-generate"></i> DesignAI</span>
+    <button id="mobilePreviewToggle" class="ai-mobile-icon" aria-label="Toggle preview"><i class="ri-eye-line"></i></button>
+  </div>
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div id="sidebarOverlay" class="ai-sidebar-overlay"></div>
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <aside class="ai-ws-sidebar" id="aiSidebar">
+    <div class="ai-ws-sidebar-inner">
+      <div class="ai-ws-sidebar-header">
+        <a href="{% url 'ai_generator:home' %}" class="ai-ws-logo">
+          <i class="ri-ai-generate"></i>
+          <span>Design<span>AI</span></span>
+        </a>
+      </div>
+
+      <button class="ai-ws-newchat" id="newChatBtn">
+        <i class="ri-add-line"></i>
+        New Chat
+      </button>
+
+      <!-- Search -->
+      <div class="ai-ws-sidebar-search">
+        <i class="ri-search-line"></i>
+        <input type="text" id="sidebarSearch" placeholder="Search conversations..." autocomplete="off">
+      </div>
+
+      <!-- History / Conversations -->
+      <div class="ai-ws-history">
+        <div class="ai-ws-history-label">Recent Conversations</div>
+        <div id="sidebarConversations">
+          {% for gen in recent_generations|slice:":15" %}
+          <a href="{% url 'ai_generator:design_detail' gen.id %}" class="ai-ws-history-item" data-design-id="{{ gen.id }}">
+            <i class="ri-message-3-line"></i>
+            <span>{{ gen.prompt|truncatechars:28 }}</span>
+          </a>
+          {% empty %}
+          <div class="ai-ws-empty">No conversations yet</div>
+          {% endfor %}
+        </div>
+
+        {% if recent_generations|length > 15 %}
+        <a href="{% url 'ai_generator:my_designs' %}" class="ai-ws-history-more">View all designs</a>
+        {% endif %}
+
+        <!-- Collections -->
+        {% if collections %}
+        <div class="ai-ws-history-label" style="margin-top:16px;">Collections</div>
+        {% for c in collections %}
+        <a href="{% url 'ai_generator:my_designs' %}?collection={{ c.id }}" class="ai-ws-history-item ws-collection-item">
+          <i class="{{ c.icon }}" style="color:{{ c.color }}"></i>
+          <span>{{ c.name }}</span>
+        </a>
+        {% endfor %}
+        {% endif %}
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="ai-ws-sidebar-footer">
+        <div class="ai-ws-user">
+          <div class="ai-ws-avatar">{{ user.username|first|upper }}</div>
+          <div class="ai-ws-user-info">
+            <span class="ai-ws-username">{{ user.username }}</span>
+            {% if is_premium %}
+              <span class="ai-ws-badge">Premium</span>
+            {% else %}
+              <span class="ai-ws-badge free">{{ remaining_free }}/3 free</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="ai-ws-sidebar-actions" style="display:flex;gap:4px;margin-top:8px;">
+          <a href="{% url 'ai_generator:my_designs' %}" class="ai-ws-sidebar-action-icon" title="My Designs"><i class="ri-gallery-line"></i></a>
+          <a href="{% url 'ai_generator:prompt_library' %}" class="ai-ws-sidebar-action-icon" title="Prompt Library"><i class="ri-bookmark-line"></i></a>
+          <button class="ai-ws-sidebar-action-icon" id="createCollectionBtn" title="New Collection"><i class="ri-folder-add-line"></i></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== CENTER: CHAT AREA ===== -->
+  <div class="ai-ws-chat">
+
+    <!-- Chat Header -->
+    <div class="ai-ws-chat-header">
+      <div class="ai-ws-chat-model">
+        <div class="ai-ws-model-dot"></div>
+        <span>DesignAI <span class="model-tag">v2.0</span></span>
+        <select id="modelSelector" class="ai-ws-model-select">
+          <option value="DesignAI v2.0">DesignAI v2.0</option>
+          <option value="DesignAI Lite">DesignAI Lite</option>
+          <option value="DesignAI Pro">DesignAI Pro</option>
+        </select>
+      </div>
+      <div class="ai-ws-chat-tools">
+        {% if not is_premium and remaining_free <= 0 %}
+          <a href="{% url 'core:pricing' %}" class="ai-ws-upgrade-btn">Upgrade</a>
+        {% endif %}
+        <select id="styleSelector" class="ai-ws-style-select">
+          <option value="modern">Modern</option>
+          <option value="minimal">Minimal</option>
+          <option value="dark">Dark</option>
+          <option value="glassmorphism">Glassmorphism</option>
+          <option value="neobrutalism">Neobrutalism</option>
+        </select>
+        <button class="ai-ws-tool-btn" title="Clear chat" id="clearChat"><i class="ri-delete-bin-line"></i></button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="ai-ws-messages" id="wsMessages">
+      <div class="ai-ws-msg ai-ws-msg-ai">
+        <div class="ai-ws-msg-avatar"><i class="ri-ai-generate"></i></div>
+        <div class="ai-ws-msg-body">
+          <div class="ai-ws-msg-text">
+            <p>Hi! I'm <strong>DesignAI</strong>. Describe the interface you want and I'll generate it for you in seconds.</p>
+          </div>
+
+          <!-- Design Type Chips -->
+          <div class="ai-ws-prompt-suggestions">
+            <span class="ai-ws-suggestion-label">Design type:</span>
+            <div class="ai-ws-suggestion-chips">
+              <button class="ai-ws-chip active-chip" data-type="dashboard"><i class="ri-dashboard-line"></i> Dashboard</button>
+              <button class="ai-ws-chip" data-type="landing"><i class="ri-global-line"></i> Landing</button>
+              <button class="ai-ws-chip" data-type="mobile_app"><i class="ri-smartphone-line"></i> Mobile</button>
+              <button class="ai-ws-chip" data-type="saas"><i class="ri-cloud-line"></i> SaaS</button>
+              <button class="ai-ws-chip" data-type="ecommerce"><i class="ri-shopping-cart-line"></i> Shop</button>
+              <button class="ai-ws-chip" data-type="admin"><i class="ri-admin-line"></i> Admin</button>
+            </div>
+          </div>
+
+          <!-- Suggested Prompts -->
+          <div class="ai-ws-prompt-suggestions">
+            <span class="ai-ws-suggestion-label">Try suggesting:</span>
+            <div class="ai-ws-suggestion-chips">
+              {% for p in popular_prompts_list|slice:":8" %}
+              <button class="ai-ws-chip" data-prompt="{{ p }}">{{ p }}</button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% for gen in recent_generations|slice:":2" %}
+      <div class="ai-ws-msg ai-ws-msg-user">
+        <div class="ai-ws-msg-avatar">{{ user.username|first|upper }}</div>
+        <div class="ai-ws-msg-body">
+          <div class="ai-ws-msg-text"><p>{{ gen.prompt }}</p></div>
+        </div>
+      </div>
+      <div class="ai-ws-msg ai-ws-msg-ai">
+        <div class="ai-ws-msg-avatar"><i class="ri-ai-generate"></i></div>
+        <div class="ai-ws-msg-body">
+          <div class="ai-ws-msg-text">
+            <p>Here's a design for <strong>"{{ gen.prompt|truncatechars:35 }}"</strong>:</p>
+            <div class="ai-ws-gen-preview" onclick="window.location='{% url 'ai_generator:design_detail' gen.id %}'" style="cursor:pointer;">
+              <div class="ai-ws-gen-mockup">
+                <div class="ai-ws-gen-mockup-bar"><span></span><span></span><span></span></div>
+                <div class="ai-ws-gen-mockup-body">
+                  <div class="mock-line" style="width:60%;height:8px;"></div>
+                  <div class="mock-line" style="width:40%;height:8px;"></div>
+                  <div class="mock-block"></div>
+                  <div class="mock-row">
+                    <div class="mock-square"></div>
+                    <div class="mock-square"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-ws-gen-meta">
+                <span><i class="ri-time-line"></i> {{ gen.created_at|timesince }} ago</span>
+                <span class="ai-ws-view-btn">View <i class="ri-arrow-right-line"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Input Area -->
+    <div class="ai-ws-input-wrap">
+      {% if is_premium or remaining_free > 0 %}
+      <form id="wsForm" method="post" action="{% url 'ai_generator:generate' %}">
+        {% csrf_token %}
+        <input type="hidden" name="design_type" id="wsDesignType" value="dashboard">
+        <div class="ai-ws-input-bar">
+          <button type="button" class="ai-ws-attach" id="attachBtn" title="Attach reference"><i class="ri-attachment-line"></i></button>
+          <input type="text" name="prompt" id="wsInput" placeholder="Describe the design you want..." autocomplete="off" required>
+          <button type="submit" class="ai-ws-send" id="wsSendBtn" aria-label="Send">
+            <i class="ri-arrow-up-line"></i>
+          </button>
+        </div>
+        <div class="ai-ws-input-footer">
+          <span>3 free generations/day · <a href="{% url 'core:pricing' %}">Premium</a> for unlimited</span>
+        </div>
+      </form>
+      {% else %}
+      <div class="ai-ws-limit-banner">
+        <i class="ri-alert-line"></i>
+        <span>Free limit reached. </span>
+        <a href="{% url 'core:pricing' %}">Upgrade to Premium</a>
+        <span> for unlimited generations</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ===== RIGHT: PREVIEW PANEL ===== -->
+  <aside class="ai-ws-preview" id="wsPreviewPanel">
+    <div class="ai-ws-preview-header">
+      <span>Preview</span>
+      <div class="ai-ws-preview-header-tools">
+        <button class="ai-ws-preview-header-btn" id="previewDeviceDesktop" title="Desktop view"><i class="ri-monitor-line"></i></button>
+        <button class="ai-ws-preview-header-btn" id="previewDeviceTablet" title="Tablet view"><i class="ri-tablet-line"></i></button>
+        <button class="ai-ws-preview-header-btn active" id="previewDeviceMobile" title="Mobile view"><i class="ri-smartphone-line"></i></button>
+        <button class="ai-ws-close-preview" id="closePreview" title="Close preview"><i class="ri-close-line"></i></button>
+      </div>
+    </div>
+    <div class="ai-ws-preview-body" id="wsPreviewBody">
+      <div class="ai-ws-preview-empty">
+        <div class="ai-ws-preview-empty-icon"><i class="ri-ai-generate"></i></div>
+        <h3>No Design Yet</h3>
+        <p>Generate a design and the preview will appear here.</p>
+        <div class="ai-ws-preview-examples">
+          <span>Try: "Modern SaaS Dashboard"</span>
+          <button class="ai-ws-chip" data-prompt="E-commerce checkout page with dark theme">E-commerce Checkout</button>
+          <button class="ai-ws-chip" data-prompt="Healthcare patient dashboard">Healthcare Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Version History in Preview -->
+    <div class="ai-ws-preview-versions" id="wsPreviewVersions" style="display:none;">
+      <div class="ai-ws-preview-versions-header">
+        <span>Version History</span>
+        <button class="ai-ws-preview-header-btn" id="toggleVersions"><i class="ri-history-line"></i></button>
+      </div>
+    </div>
+
+    <!-- Preview Footer (downloads) -->
+    <div class="ai-ws-preview-footer" id="wsPreviewFooter" style="display:none;">
+      <div class="ai-ws-preview-actions">
+        <button class="ai-ws-preview-action" data-format="png"><i class="ri-download-2-line"></i> PNG</button>
+        <button class="ai-ws-preview-action" data-format="jpg"><i class="ri-image-line"></i> JPG</button>
+        <button class="ai-ws-preview-action" data-format="pdf"><i class="ri-file-pdf-line"></i> PDF</button>
+        <button class="ai-ws-preview-action" data-format="svg"><i class="ri-file-code-line"></i> SVG</button>
+      </div>
+      <div class="ai-ws-preview-secondary">
+        <button class="ai-ws-preview-action sm" id="saveDesignBtn" title="Save"><i class="ri-save-line"></i></button>
+        <button class="ai-ws-preview-action sm" id="shareBtn" title="Share"><i class="ri-share-line"></i></button>
+        <button class="ai-ws-preview-action sm" id="openDesignBtn" title="Open in editor"><i class="ri-external-link-line"></i></button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Hidden: Collection creation modal -->
+<div class="ai-modal-overlay" id="collectionModal" style="display:none;">
+  <div class="ai-modal">
+    <div class="ai-modal-header">
+      <h3>New Collection</h3>
+      <button class="ai-modal-close" id="closeCollectionModal"><i class="ri-close-line"></i></button>
+    </div>
+    <form id="createCollectionForm" method="post" action="{% url 'ai_generator:create_collection' %}">
+      {% csrf_token %}
+      <div class="ai-modal-body">
+        <input type="text" name="name" placeholder="Collection name..." class="ai-modal-input" required>
+      </div>
+      <div class="ai-modal-footer">
+        <button type="button" class="btn-ghost btn-sm" id="cancelCollection">Cancel</button>
+        <button type="submit" class="btn-primary btn-sm">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% else %}
+
+<!-- GUEST LANDING -->
+<section class="ai-guest-section">
+  <div class="container">
+    <div class="ai-guest-inner">
+      <div class="ai-guest-content">
+        <div class="hero-badge"><i class="ri-sparkling-2-line"></i> AI Design Studio</div>
+        <h1>Premium <span>AI Design</span> Generator</h1>
+        <p>Describe your vision in natural language and get production-ready designs instantly. Like ChatGPT for UI design.</p>
+
+        <div class="ai-guest-chat-preview">
+          <div class="ai-guest-chat-msg ai">
+            <div class="guest-dot"><i class="ri-ai-generate"></i></div>
+            <div class="guest-bubble">Hi! What design would you like me to create today?</div>
+          </div>
+          <div class="ai-guest-chat-msg user">
+            <div class="guest-dot user"><i class="ri-user-line"></i></div>
+            <div class="guest-bubble user">Create a modern fintech dashboard</div>
+          </div>
+          <div class="ai-guest-chat-msg ai">
+            <div class="guest-dot"><i class="ri-ai-generate"></i></div>
+            <div class="guest-bubble">
+              Generating your fintech dashboard...
+              <div class="guest-gen-grid"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-guest-cta">
+          <a href="{% url 'accounts:register' %}?next={% url 'ai_generator:home' %}" class="btn-premium btn-lg">
+            <i class="ri-ai-generate"></i> Start Creating Free
+          </a>
+          <a href="{% url 'accounts:login' %}?next={% url 'ai_generator:home' %}" class="btn-secondary btn-lg">
+            I have an account
+          </a>
+        </div>
+
+        <div class="ai-guest-features">
+          <div class="ai-guest-feat"><i class="ri-flashlight-line"></i> 3 free / day</div>
+          <div class="ai-guest-feat"><i class="ri-vip-crown-line"></i> Unlimited with Premium</div>
+          <div class="ai-guest-feat"><i class="ri-download-2-line"></i> Export PNG, JPG, PDF, SVG</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/ai-generator.js' %}"></script>
+{% endblock %}

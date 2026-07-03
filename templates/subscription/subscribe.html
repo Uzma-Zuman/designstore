@@ -1,0 +1,105 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Subscribe to {{ plan.name }} | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Subscribe to <span class="gold-text">{{ plan.name }}</span></h1>
+    <p>{{ plan.description|truncatechars:150 }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="checkout-layout">
+      <div class="checkout-billing">
+        <h2>Plan Summary</h2>
+        <div class="confirm-plan-detail">
+          <h3>{{ plan.name }}</h3>
+          <div class="confirm-price">${{ plan.price_monthly }} / month</div>
+          {% if plan.price_yearly %}
+          <div class="text-muted">${{ plan.price_yearly }} / year (save 20%)</div>
+          {% endif %}
+          <ul>
+            <li><i class="ri-check-line"></i> {{ plan.max_downloads_per_month }} Downloads/month</li>
+            <li><i class="ri-check-line"></i> {{ plan.max_ai_generations_per_day }} AI generations/day</li>
+            <li><i class="ri-check-line"></i> Premium Designs Access</li>
+            <li><i class="ri-check-line"></i> Commercial License</li>
+          </ul>
+        </div>
+
+        <h2 class="mt-3">Billing</h2>
+        <form method="post" id="subscribeForm">
+          {% csrf_token %}
+
+          {% if user_plan and user_plan.plan.id != plan.id %}
+          <div class="auth-alert auth-alert-info">
+            <i class="ri-information-line"></i>
+            You will be upgrading from <strong>{{ user_plan.plan.name }}</strong> to <strong>{{ plan.name }}</strong>.
+          </div>
+          {% endif %}
+
+          <div class="dash-form-group">
+            <label for="coupon">Coupon Code (optional)</label>
+            <div class="coupon-input-group">
+              <input type="text" name="coupon_code" id="couponInput" class="input" value="{{ coupon_code }}" placeholder="Enter coupon code">
+              <button type="button" class="btn-secondary btn-sm" id="applyCouponBtn">Apply</button>
+            </div>
+            <div id="couponStatus" class="mt-1"></div>
+          </div>
+
+          <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="order-row"><span>{{ plan.name }} — Monthly</span><span>${{ plan.price_monthly }}</span></div>
+            {% if discount %}
+            <div class="order-row discount"><span>Coupon Discount</span><span>-${{ discount|floatformat:2 }}</span></div>
+            {% endif %}
+            <div class="order-row total"><span>Total</span><span id="totalDisplay">${{ total|floatformat:2 }}</span></div>
+          </div>
+
+          <div class="confirm-actions">
+            <a href="{% url 'subscription:plans' %}" class="btn-secondary">Back to Plans</a>
+            <button type="submit" class="btn-premium btn-lg">
+              <i class="ri-vip-crown-2-fill"></i>
+              Subscribe — ${{ total|floatformat:2 }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('applyCouponBtn')?.addEventListener('click', function() {
+  var code = document.getElementById('couponInput').value.trim();
+  var status = document.getElementById('couponStatus');
+  if (!code) { status.innerHTML = '<small class="text-danger">Enter a coupon code.</small>'; return; }
+  status.innerHTML = '<small>Validating...</small>';
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '{% url "subscription:apply_coupon_api" %}', true);
+  xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  xhr.setRequestHeader('X-CSRFToken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+  xhr.onload = function() {
+    if (xhr.status === 200) {
+      var d = JSON.parse(xhr.responseText);
+      if (d.valid) {
+        status.innerHTML = '<small class="text-success">Coupon applied! Discount: $' + d.discount.toFixed(2) + '</small>';
+        document.getElementById('totalDisplay').textContent = '$' + d.total.toFixed(2);
+      } else {
+        status.innerHTML = '<small class="text-danger">' + (d.error || 'Invalid coupon') + '</small>';
+      }
+    } else {
+      status.innerHTML = '<small class="text-danger">Error validating coupon.</small>';
+    }
+  };
+  xhr.send('code=' + encodeURIComponent(code) + '&plan_slug=' + encodeURIComponent('{{ plan.slug }}'));
+});
+</script>
+{% endblock %}

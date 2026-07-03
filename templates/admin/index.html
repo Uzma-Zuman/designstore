@@ -1,0 +1,251 @@
+{% extends 'admin/dashboard_base.html' %}
+{% load static %}
+
+{% block admin_title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p>Welcome back, {{ user.username }}. Here's what's happening.</p>
+  </div>
+  <div class="admin-header-right">
+    <div class="admin-search-bar">
+      <i class="ri-search-line"></i>
+      <input type="text" placeholder="Search admin..." id="adminGlobalSearch">
+    </div>
+  </div>
+</div>
+
+<div class="admin-stats-grid">
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon gold"><i class="ri-group-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{{ stats.users_total }}</h4>
+      <p>Total Users</p>
+      <div class="admin-stat-change up">{{ stats.active_today }} active today</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon blue"><i class="ri-pencil-ruler-2-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{{ stats.designs_total }}</h4>
+      <p>Total Designs</p>
+      <div class="admin-stat-change up">{{ stats.free_count }} free / {{ stats.premium_count }} premium</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon green"><i class="ri-shopping-bag-4-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{{ stats.orders_total }}</h4>
+      <p>Total Orders</p>
+      <div class="admin-stat-change up">{{ stats.orders_completed }} completed</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon purple"><i class="ri-money-dollar-circle-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>${{ stats.revenue_total|floatformat:0 }}</h4>
+      <p>Total Revenue</p>
+      <div class="admin-stat-change up">{{ stats.orders_pending }} pending</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon red"><i class="ri-chat-3-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{{ stats.reviews_total }}</h4>
+      <p>Reviews</p>
+      <div class="admin-stat-change {% if stats.reviews_pending > 0 %}up{% endif %}">{{ stats.reviews_pending }} pending</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon cyan"><i class="ri-download-2-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{{ stats.downloads_total }}</h4>
+      <p>Downloads</p>
+      <div class="admin-stat-change up">{{ stats.subscribers }} subscribers</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon orange"><i class="ri-vip-crown-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{{ premium_users }}</h4>
+      <p>Premium Users</p>
+      <div class="admin-stat-change up">{{ new_users_today }} new today</div>
+    </div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon info"><i class="ri-database-2-line"></i></div>
+    <div class="admin-stat-info">
+      <h4>{% widthratio stats.storage_used 1048576 1 %} MB</h4>
+      <p>Storage Used</p>
+      <div class="admin-stat-change up">{{ stats.categories_total }} categories</div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-chart-grid">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Monthly Revenue</h3>
+      <div class="admin-card-link">Last 6 months</div>
+    </div>
+    <div class="admin-card-body">
+      <div class="chart-bars">
+        {% for m in monthly_revenue %}
+        <div class="chart-bar" style="height: {{ m.total|floatformat:0 }}px;" title="${{ m.total|floatformat:2 }}"></div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for m in monthly_revenue %}
+        <span>{{ m.month }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Orders (Last 7 Days)</h3>
+    </div>
+    <div class="admin-card-body">
+      <div class="chart-bars">
+        {% for d in orders_chart %}
+        <div class="chart-bar" style="height: {{ d.count|add:5 }}px;" title="{{ d.count }} orders"></div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for d in orders_chart %}
+        <span>{{ d.day }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Recent Orders</h3>
+      <a href="{% url 'dashboard:order_list' %}" class="admin-card-link">View All</a>
+    </div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead>
+          <tr><th>#</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong>#{{ order.id }}</strong></td>
+            <td>{{ order.user.username }}</td>
+            <td>${{ order.total }}</td>
+            <td><span class="dash-badge {{ order.status }}">{{ order.status }}</span></td>
+            <td>{{ order.created_at|date:"M d, Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:40px;">No orders yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Quick Actions</h3>
+    </div>
+    <div class="admin-card-body">
+      <div class="admin-quick-grid">
+        <a href="{% url 'dashboard:design_create' %}" class="admin-quick-btn"><i class="ri-add-circle-line"></i> Add Design</a>
+        <a href="{% url 'dashboard:category_create' %}" class="admin-quick-btn"><i class="ri-folder-add-line"></i> Add Category</a>
+        <a href="{% url 'dashboard:blog_create' %}" class="admin-quick-btn"><i class="ri-file-add-line"></i> New Blog Post</a>
+        <a href="{% url 'dashboard:coupon_create' %}" class="admin-quick-btn"><i class="ri-coupon-3-line"></i> New Coupon</a>
+        <a href="{% url 'dashboard:homepage_manager' %}" class="admin-quick-btn"><i class="ri-layout-line"></i> Edit Homepage</a>
+        <a href="{% url 'dashboard:navigation_manager' %}" class="admin-quick-btn"><i class="ri-menu-line"></i> Navigation</a>
+        <a href="{% url 'dashboard:role_create' %}" class="admin-quick-btn"><i class="ri-shield-user-line"></i> New Role</a>
+        <a href="{% url 'dashboard:backup_create' %}" class="admin-quick-btn"><i class="ri-database-2-line"></i> Create Backup</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Recent Activity</h3>
+    </div>
+    <div class="admin-card-body no-pad">
+      <div style="max-height:300px;overflow-y:auto;">
+        {% for act in recent_activity %}
+        <div style="padding:10px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;gap:12px;font-size:13px;">
+          <span class="dash-badge" style="font-size:10px;text-transform:uppercase;">{{ act.action }}</span>
+          <span style="color:var(--text-muted);flex:1;">{{ act.description|truncatechars:60 }}</span>
+          <span style="color:var(--text-dim);font-size:11px;">{{ act.created_at|timesince }} ago</span>
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:40px;color:var(--text-dim);">No activity yet</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Latest Uploads</h3>
+    </div>
+    <div class="admin-card-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+        {% for d in latest_uploads %}
+        <div style="aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;background:var(--bg-elevated);">
+          {% if d.preview %}
+          <img src="{{ d.preview.url }}" alt="{{ d.title }}" style="width:100%;height:100%;object-fit:cover;" loading="lazy" title="{{ d.title }}">
+          {% else %}
+          <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-dim);font-size:24px;"><i class="ri-image-line"></i></div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-dim);">No uploads yet</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Top Designs</h3>
+    </div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>Downloads</th><th>Rating</th></tr></thead>
+        <tbody>
+          {% for d in top_designs %}
+          <tr><td><strong>{{ d.title }}</strong></td><td>{{ d.downloads }}</td><td>{{ d.rating_avg|floatformat:1 }}/5</td></tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-dim);padding:30px;">No designs yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>Recent Users</h3>
+    </div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead>
+        <tbody>
+          {% for u in recent_users %}
+          <tr><td><strong>{{ u.username }}</strong></td><td>{% if u.is_superuser %}Admin{% else %}User{% endif %}</td><td>{{ u.date_joined|date:"M d" }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-dim);padding:30px;">No users yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

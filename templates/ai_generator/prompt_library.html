@@ -1,0 +1,125 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Prompt Library | AI Generator{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="hero-badge"><i class="ri-bookmark-line"></i> Prompt Library</div>
+    <h1>Design Prompts</h1>
+    <p>Browse curated prompts to inspire your next design</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <div class="ai-pl-toolbar">
+      <div class="ai-pl-search">
+        <i class="ri-search-line"></i>
+        <input type="text" id="promptSearch" placeholder="Search prompts..." value="{{ search }}" autocomplete="off">
+      </div>
+      <select id="difficultyFilter" class="ai-myd-select">
+        <option value="">All Levels</option>
+        <option value="beginner" {% if difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+        <option value="intermediate" {% if difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+        <option value="advanced" {% if difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+      <!-- Categories sidebar -->
+      <div class="ai-pl-categories">
+        <a href="{% url 'ai_generator:prompt_library' %}" class="ai-pl-cat-chip {% if not selected_category %}active{% endif %}">All</a>
+        {% for c in categories %}
+        <a href="{% url 'ai_generator:prompt_library' %}?category={{ c.slug }}" class="ai-pl-cat-chip {% if selected_category == c.slug %}active{% endif %}">
+          {% if c.icon %}<i class="{{ c.icon }}"></i>{% endif %}
+          {{ c.name }}
+          <span class="ai-pl-cat-count">{{ c.prompt_count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <!-- Prompts grid -->
+      <div class="ai-pl-grid">
+        {% for p in prompts %}
+        <div class="ai-pl-card" data-prompt="{{ p.text }}">
+          <div class="ai-pl-card-header">
+            {% if p.icon %}<i class="{{ p.icon }}"></i>{% endif %}
+            {% if p.difficulty %}
+            <span class="ai-pl-difficulty {{ p.difficulty }}">{{ p.difficulty|title }}</span>
+            {% endif %}
+          </div>
+          <p class="ai-pl-card-text">{{ p.text }}</p>
+          <div class="ai-pl-card-footer">
+            <span class="ai-pl-usage"><i class="ri-team-line"></i> {{ p.usage_count }} uses</span>
+            <button class="ai-pl-use-btn" data-prompt="{{ p.text }}">Use Prompt</button>
+          </div>
+        </div>
+        {% empty %}
+        <div class="dash-empty" style="grid-column:1/-1;">
+          <i class="ri-search-line"></i>
+          <h4>No Prompts Found</h4>
+          <p>Try a different search or category.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if prompts.paginator.num_pages > 1 %}
+    <div class="ai-myd-pagination" style="margin-top:32px;">
+      {% if prompts.has_previous %}
+      <a href="?page={{ prompts.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn-secondary btn-sm"><i class="ri-arrow-left-line"></i></a>
+      {% endif %}
+      <span class="ai-myd-page-info">{{ prompts.number }} / {{ prompts.paginator.num_pages }}</span>
+      {% if prompts.has_next %}
+      <a href="?page={{ prompts.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn-secondary btn-sm"><i class="ri-arrow-right-line"></i></a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  var searchInput = document.getElementById('promptSearch');
+  var difficultyFilter = document.getElementById('difficultyFilter');
+
+  if (searchInput) {
+    var debounceTimer;
+    searchInput.addEventListener('input', function() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function() {
+        var params = new URLSearchParams(window.location.search);
+        var q = searchInput.value.trim();
+        if (q) params.set('search', q); else params.delete('search');
+        window.location.search = params.toString();
+      }, 400);
+    });
+  }
+
+  if (difficultyFilter) {
+    difficultyFilter.addEventListener('change', function() {
+      var params = new URLSearchParams(window.location.search);
+      if (this.value) params.set('difficulty', this.value); else params.delete('difficulty');
+      window.location.search = params.toString();
+    });
+  }
+
+  // Use prompt buttons
+  document.querySelectorAll('.ai-pl-use-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var prompt = this.dataset.prompt;
+      sessionStorage.setItem('ai_prompt', prompt);
+      window.location.href = '{% url "ai_generator:home" %}';
+    });
+  });
+})();
+</script>
+{% endblock %}

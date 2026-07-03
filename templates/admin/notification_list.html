@@ -1,0 +1,30 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Notifications{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Admin Notifications</h1><p>Send and manage system notifications</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:notification_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> New Notification</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Title</th><th>Type</th><th>Read</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for n in notifications %}
+        <tr>
+          <td><strong>{{ n.title }}</strong></td>
+          <td><span class="dash-badge" style="background:{% if n.notif_type == 'danger' %}var(--danger){% elif n.notif_type == 'warning' %}var(--warning){% elif n.notif_type == 'success' %}var(--success){% else %}var(--blue){% endif %};">{{ n.notif_type }}</span></td>
+          <td><span class="dash-badge {% if n.is_read %}completed{% else %}pending{% endif %}">{{ n.is_read|yesno:"read,unread" }}</span></td>
+          <td>{{ n.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <a href="{% url 'dashboard:notification_delete' n.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;padding:60px;color:var(--text-dim);">No notifications</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,469 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | DesignStore{% endblock %}
+
+{% block content %}
+
+<!-- Sidebar Toggle Button (mobile) -->
+<button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar">
+  <i class="ri-menu-line"></i>
+</button>
+
+<!-- Sidebar Overlay (mobile) -->
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<!-- ================= DASHBOARD LAYOUT ================= -->
+<div class="dashboard-layout">
+
+  <!-- SIDEBAR -->
+  <aside id="dashboardSidebar" class="dashboard-sidebar">
+
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ user.username|first|upper }}</div>
+      <h3>{{ user.username }}</h3>
+      <span>{{ user.email }}</span>
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <a href="#" class="sidebar-link active" data-tab="overview">
+        <i class="ri-dashboard-3-line"></i> Overview
+      </a>
+
+      <a href="{% url 'ai_generator:home' %}" class="sidebar-link">
+        <i class="ri-ai-generate"></i> AI Designs
+      </a>
+
+      <a href="#" class="sidebar-link" data-tab="downloads">
+        <i class="ri-download-2-line"></i> Downloads
+      </a>
+
+      <a href="#" class="sidebar-link" data-tab="wishlist">
+        <i class="ri-heart-3-line"></i> Wishlist
+      </a>
+
+      <a href="#" class="sidebar-link" data-tab="orders">
+        <i class="ri-shopping-bag-4-line"></i> Orders
+      </a>
+
+      <a href="#" class="sidebar-link" data-tab="profile">
+        <i class="ri-user-3-line"></i> Profile
+      </a>
+
+      <a href="#" class="sidebar-link" data-tab="settings">
+        <i class="ri-settings-4-line"></i> Settings
+      </a>
+
+      <a href="{% url 'accounts:logout' %}" class="sidebar-link danger">
+        <i class="ri-logout-box-r-line"></i> Logout
+      </a>
+
+    </nav>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="dash-message auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- ==================== OVERVIEW TAB ==================== -->
+    <div id="overview" class="tab-content active">
+
+      <div class="dashboard-header">
+        <div>
+          <h1>Welcome back, {{ user.username }}</h1>
+          <p>Here is your activity overview</p>
+        </div>
+        <div class="dashboard-header-right">
+          <button class="dash-notif-btn" aria-label="Notifications">
+            <i class="ri-notification-3-line"></i>
+            <span class="dash-notif-dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dash-stats-grid">
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon gold">
+            <i class="ri-download-2-line"></i>
+          </div>
+          <div class="dash-stat-info">
+            <h4>{{ downloads_count }}</h4>
+            <p>Downloads</p>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon blue">
+            <i class="ri-heart-3-line"></i>
+          </div>
+          <div class="dash-stat-info">
+            <h4>{{ wishlist_count }}</h4>
+            <p>Wishlist</p>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon green">
+            <i class="ri-shopping-bag-4-line"></i>
+          </div>
+          <div class="dash-stat-info">
+            <h4>{{ orders_count }}</h4>
+            <p>Orders</p>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon purple">
+            <i class="ri-crown-2-line"></i>
+          </div>
+          <div class="dash-stat-info">
+            <h4>{{ plan }}</h4>
+            <p>Plan</p>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon gold">
+            <i class="ri-ai-generate"></i>
+          </div>
+          <div class="dash-stat-info">
+            <h4>{{ ai_designs_count|default:0 }}</h4>
+            <p>AI Designs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Designs Dashboard Section -->
+      <div class="dash-ai-section">
+        <div class="dash-ai-header">
+          <h3><i class="ri-ai-generate"></i> AI Generated Designs</h3>
+          <a href="{% url 'ai_generator:home' %}" class="btn-secondary btn-sm">
+            New Generation <i class="ri-arrow-right-line"></i>
+          </a>
+        </div>
+
+        {% if ai_recent_designs %}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+            {% for d in ai_recent_designs %}
+              <a href="{% url 'ai_generator:design_detail' d.id %}" style="text-decoration:none;padding:16px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-default);transition:all var(--transition-fast);">
+                <div style="height:80px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));opacity:0.15;border-radius:6px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;">
+                  <i class="ri-ai-generate" style="font-size:28px;color:var(--gold);opacity:0.5;"></i>
+                </div>
+                <h4 style="font-size:13px;margin-bottom:2px;">{{ d.prompt|truncatechars:30 }}</h4>
+                <span style="font-size:11px;color:var(--text-dim);">{{ d.created_at|timesince }} ago</span>
+              </a>
+            {% endfor %}
+          </div>
+          <div style="margin-top:12px;text-align:center;">
+            <a href="{% url 'ai_generator:my_designs' %}" class="btn-ghost btn-sm">View All Designs <i class="ri-arrow-right-line"></i></a>
+          </div>
+        {% else %}
+          <div class="dash-empty" style="padding:20px;">
+            <i class="ri-ai-generate"></i>
+            <h4>No AI designs yet</h4>
+            <p>Generate your first design with AI</p>
+            <a href="{% url 'ai_generator:home' %}" class="btn-primary">Try AI Generator</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <h2 class="section-title-dash"><i class="ri-history-line text-gold"></i> Recent Downloads</h2>
+
+      <div class="dash-recent-list">
+        {% for item in recent_downloads %}
+          <div class="dash-recent-item">
+            <div class="dash-recent-left">
+              <div class="dash-recent-icon">
+                <i class="ri-file-text-line"></i>
+              </div>
+              <div>
+                <h4>{{ item.design.title }}</h4>
+                <span>{{ item.downloaded_at|timesince }} ago</span>
+              </div>
+            </div>
+            <div class="dash-recent-right">
+              <span class="dash-recent-badge {% if item.design.type == 'premium' %}gold{% else %}green{% endif %}">{{ item.design.type }}</span>
+              <span class="dash-recent-date">{{ item.downloaded_at|date:"M d, Y" }}</span>
+            </div>
+          </div>
+        {% empty %}
+          <div class="dash-empty">
+            <i class="ri-download-2-line"></i>
+            <h4>No downloads yet</h4>
+            <p>Download free designs or purchase premium ones</p>
+            <a href="{% url 'designs:design_list' %}" class="btn-primary">Explore Designs</a>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- ==================== DOWNLOADS TAB ==================== -->
+    <div id="downloads" class="tab-content">
+
+      <div class="dashboard-header">
+        <div>
+          <h1>Downloads</h1>
+          <p>Your download history</p>
+        </div>
+      </div>
+
+      <div class="dash-recent-list">
+        {% for item in recent_downloads %}
+          <div class="dash-recent-item">
+            <div class="dash-recent-left">
+              <div class="dash-recent-icon">
+                <i class="ri-file-text-line"></i>
+              </div>
+              <div>
+                <h4>{{ item.design.title }}</h4>
+                <span>Downloaded {{ item.downloaded_at|timesince }} ago</span>
+              </div>
+            </div>
+            <div class="dash-recent-right">
+              <span class="dash-recent-badge {% if item.design.type == 'premium' %}gold{% else %}green{% endif %}">{{ item.design.type }}</span>
+              <a href="{% url 'designs:download_design' item.design.id %}" class="btn-sm btn-secondary dash-redownload"><i class="ri-download-2-line"></i> Re-download</a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="dash-empty">
+            <i class="ri-inbox-line"></i>
+            <h4>Download history is empty</h4>
+            <p>Your downloaded designs will appear here</p>
+            <a href="{% url 'designs:design_list' %}" class="btn-primary">Browse Designs</a>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- ==================== WISHLIST TAB ==================== -->
+    <div id="wishlist" class="tab-content">
+
+      <div class="dashboard-header">
+        <div>
+          <h1>Wishlist</h1>
+          <p>Designs you've saved for later</p>
+        </div>
+      </div>
+
+      <div class="dash-wishlist-grid">
+        {% for item in wishlist_items %}
+          <div class="dash-wishlist-item">
+            <div class="dash-wishlist-image">
+              {% if item.design.preview_image %}
+                <img src="{{ item.design.preview_image.url }}" alt="{{ item.design.title }}" loading="lazy" title="{{ item.design.title }}">
+              {% else %}
+                <i class="ri-image-2-fill"></i>
+              {% endif %}
+            </div>
+            <h4>{{ item.design.title }}</h4>
+            <span>{{ item.design.category.name }}</span>
+            <div class="dash-wishlist-actions">
+              <a href="{% url 'designs:design_detail' item.design.id %}" class="btn-sm btn-primary"><i class="ri-eye-line"></i> View</a>
+              <a href="{% url 'designs:wishlist_toggle' item.design.id %}" class="btn-sm btn-secondary dash-wishlist-remove"><i class="ri-heart-3-fill"></i></a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="dash-empty grid-full">
+            <i class="ri-heart-3-line"></i>
+            <h4>Your wishlist is empty</h4>
+            <p>Save designs you love to access them later</p>
+            <a href="{% url 'designs:design_list' %}" class="btn-primary">Explore Designs</a>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- ==================== ORDERS TAB ==================== -->
+    <div id="orders" class="tab-content">
+
+      <div class="dashboard-header">
+        <div>
+          <h1>Orders</h1>
+          <p>Your purchase history</p>
+        </div>
+      </div>
+
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Item</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td><strong>#ORD-{{ order.id }}</strong></td>
+                <td>
+                  {% for item in order.items.all %}
+                    {{ item.design.title }}{% if not forloop.last %}, {% endif %}
+                  {% empty %}
+                    N/A
+                  {% endfor %}
+                </td>
+                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                <td><span class="dash-badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+                <td>${{ order.total }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="dash-empty-row">
+                  <div class="dash-empty">
+                    <i class="ri-shopping-bag-4-line"></i>
+                    <h4>No orders yet</h4>
+                    <p>Your purchase history will appear here</p>
+                    <a href="{% url 'designs:design_list' %}" class="btn-primary">Start Shopping</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- ==================== PROFILE TAB ==================== -->
+    <div id="profile" class="tab-content">
+
+      <div class="dashboard-header">
+        <div>
+          <h1>Profile</h1>
+          <p>Manage your public profile information</p>
+        </div>
+      </div>
+
+      <form class="dash-form-section" method="post" enctype="multipart/form-data" action="{% url 'accounts:profile_update' %}">
+        {% csrf_token %}
+        <h3>Personal Information</h3>
+        <p>Update your profile details and public information</p>
+
+        <div class="dash-form-grid">
+          <div class="dash-form-group">
+            <label for="id_first_name">First Name</label>
+            <input type="text" name="first_name" id="id_first_name" value="{{ user.first_name }}" class="input" placeholder="John">
+          </div>
+          <div class="dash-form-group">
+            <label for="id_last_name">Last Name</label>
+            <input type="text" name="last_name" id="id_last_name" value="{{ user.last_name }}" class="input" placeholder="Doe">
+          </div>
+          <div class="dash-form-group full">
+            <label for="id_email">Email Address</label>
+            <input type="email" name="email" id="id_email" value="{{ user.email }}" class="input" placeholder="john@example.com">
+          </div>
+          <div class="dash-form-group full">
+            <label for="id_bio">Bio</label>
+            <textarea name="bio" id="id_bio" class="input contact-textarea" placeholder="Tell us about yourself...">{{ profile.bio }}</textarea>
+          </div>
+          <div class="dash-form-group full">
+            <label for="id_website">Website</label>
+            <input type="url" name="website" id="id_website" value="{{ profile.website }}" class="input" placeholder="https://yoursite.com">
+          </div>
+          <div class="dash-form-group">
+            <label for="id_twitter">Twitter</label>
+            <input type="text" name="twitter" id="id_twitter" value="{{ profile.twitter }}" class="input" placeholder="@username">
+          </div>
+          <div class="dash-form-group">
+            <label for="id_dribbble">Dribbble</label>
+            <input type="text" name="dribbble" id="id_dribbble" value="{{ profile.dribbble }}" class="input" placeholder="username">
+          </div>
+          <div class="dash-form-group full">
+            <label for="id_avatar">Avatar</label>
+            <input type="file" name="avatar" id="id_avatar" class="input-file">
+            {% if profile.avatar %}<p class="text-muted">Current: {{ profile.avatar.name }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'accounts:dashboard' %}" class="btn-secondary">Cancel</a>
+          <button type="submit" class="btn-primary"><i class="ri-save-3-line"></i> Save Changes</button>
+        </div>
+      </form>
+
+    </div>
+
+    <!-- ==================== SETTINGS TAB ==================== -->
+    <div id="settings" class="tab-content">
+
+      <div class="dashboard-header">
+        <div>
+          <h1>Settings</h1>
+          <p>Manage your account preferences</p>
+        </div>
+      </div>
+
+      <form class="dash-form-section" method="post" action="{% url 'accounts:password_change' %}">
+        {% csrf_token %}
+        <h3>Account Security</h3>
+        <p>Change your password and manage security preferences</p>
+
+        <div class="dash-form-grid">
+          <div class="dash-form-group full">
+            <label for="id_old_password">Current Password</label>
+            <input type="password" name="old_password" id="id_old_password" class="input" placeholder="Enter current password" required>
+          </div>
+          <div class="dash-form-group">
+            <label for="id_new_password1">New Password</label>
+            <input type="password" name="new_password1" id="id_new_password1" class="input" placeholder="Enter new password" required>
+          </div>
+          <div class="dash-form-group">
+            <label for="id_new_password2">Confirm Password</label>
+            <input type="password" name="new_password2" id="id_new_password2" class="input" placeholder="Confirm new password" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary"><i class="ri-lock-line"></i> Update Password</button>
+        </div>
+      </form>
+
+      <form class="dash-form-section" method="post" action="{% url 'accounts:save_notification_prefs' %}">
+        {% csrf_token %}
+        <h3>Notifications</h3>
+        <p>Choose what notifications you receive</p>
+
+        <div class="dash-notif-row">
+          <label for="id_new_releases">New design releases</label>
+          <input type="checkbox" name="new_releases" id="id_new_releases" value="1"{% if profile.notification_prefs.new_releases %} checked{% endif %}>
+        </div>
+
+        <div class="dash-form-divider"></div>
+
+        <div class="dash-notif-row">
+          <label for="id_weekly_newsletter">Weekly newsletter</label>
+          <input type="checkbox" name="weekly_newsletter" id="id_weekly_newsletter" value="1"{% if profile.notification_prefs.weekly_newsletter %} checked{% endif %}>
+        </div>
+
+        <div class="dash-form-divider"></div>
+
+        <div class="dash-notif-row">
+          <label for="id_order_updates">Order updates</label>
+          <input type="checkbox" name="order_updates" id="id_order_updates" value="1"{% if profile.notification_prefs.order_updates %} checked{% endif %}>
+        </div>
+
+        <div class="form-actions mt-3">
+          <button type="submit" class="btn-primary"><i class="ri-notification-3-line"></i> Save Preferences</button>
+        </div>
+      </form>
+
+    </div>
+
+  </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if query %}{{ query }} — Search Results | DesignStore{% else %}Search Figma UI Kits & AI Design Resources | DesignStore{% endif %}{% endblock %}
+{% block meta_description %}{% if query %}Search results for "{{ query }}" — Find Figma UI kits, AI design resources, dashboard templates and more on DesignStore.{% else %}Search our marketplace of premium Figma UI kits and AI design resources to find the perfect design assets for your project.{% endif %}{% endblock %}
+{% block meta_keywords %}search figma ui kits, search ai design resources, find design templates, design marketplace search{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Search Results</h1>
+    <p>{% if query %}Results for "{{ query }}"{% else %}Enter a search term{% endif %}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <form class="search-page-form" method="get" action="{% url 'designs:search' %}">
+      <div class="search-page-input-wrap">
+        <i class="ri-search-line"></i>
+        <input type="text" name="q" class="input" value="{{ query }}" placeholder="Search designs, categories, blog posts..." autofocus aria-label="Search">
+        <button type="submit" class="btn-primary">Search</button>
+      </div>
+    </form>
+
+    {% if query %}
+      {% if designs or categories or blogs %}
+        <div class="search-results-count">
+          Found <strong>{{ designs|length|add:categories|length|add:blogs|length }}</strong> result{{ designs|length|add:categories|length|add:blogs|length|pluralize }}
+        </div>
+      {% else %}
+        <div class="search-empty">
+          <i class="ri-search-eye-line"></i>
+          <h3>No results found</h3>
+          <p>Try different keywords or browse our categories</p>
+          <a href="{% url 'designs:design_list' %}" class="btn-primary">Browse Designs</a>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    {% if designs %}
+      <h2 class="section-title-dash"><i class="ri-pencil-ruler-2-line text-gold"></i> Designs</h2>
+      <div class="design-grid">
+        {% for d in designs %}
+          <a href="{% url 'designs:design_detail' d.id %}" class="design-card">
+            <div class="design-card-image">
+              {% if d.preview_image %}
+                <img src="{{ d.preview_image.url }}" alt="{{ d.title }}" loading="lazy" title="{{ d.title }}">
+              {% else %}
+                <i class="ri-image-2-fill"></i>
+              {% endif %}
+              {% if d.type == 'premium' %}
+                <span class="featured-tag-sm premium">PREMIUM</span>
+              {% else %}
+                <span class="featured-tag-sm">FREE</span>
+              {% endif %}
+            </div>
+            <div class="design-card-body">
+              <h3>{{ d.title }}</h3>
+              <p>{{ d.category.name }}</p>
+              <div class="design-card-footer">
+                <span class="design-price">{% if d.price > 0 %}${{ d.price }}{% else %}Free{% endif %}</span>
+                <span class="design-rating"><i class="ri-star-fill"></i> {{ d.rating_avg|floatformat:1 }}</span>
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if categories %}
+      <h2 class="section-title-dash"><i class="ri-folder-5-line text-gold"></i> Categories</h2>
+      <div class="search-category-list">
+        {% for c in categories %}
+          <a href="{% url 'designs:category_detail' c.slug %}" class="search-category-item">
+            <i class="ri-folder-5-line"></i>
+            <span>{{ c.name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if blogs %}
+      <h2 class="section-title-dash"><i class="ri-article-line text-gold"></i> Blog Posts</h2>
+      <div class="search-blog-list">
+        {% for b in blogs %}
+          <a href="{% url 'blog:blog_detail' b.slug %}" class="search-blog-item">
+            <div class="search-blog-icon"><i class="ri-article-line"></i></div>
+            <div>
+              <h4>{{ b.title }}</h4>
+              <span class="text-muted">{{ b.author.get_full_name|default:b.author.username }} &middot; {{ b.created_at|date:"M d, Y" }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'admin/dashboard_base.html' %}
+{% load static %}
+{% block admin_title %}Analytics{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Analytics</h1><p>Detailed platform performance data</p></div>
+</div>
+
+<div class="admin-stats-grid">
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon gold"><i class="ri-group-line"></i></div>
+    <div class="admin-stat-info"><h4>{{ overview.users_total }}</h4><p>Total Users</p></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon blue"><i class="ri-pencil-ruler-2-line"></i></div>
+    <div class="admin-stat-info"><h4>{{ overview.designs_total }}</h4><p>Total Designs</p></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon green"><i class="ri-download-2-line"></i></div>
+    <div class="admin-stat-info"><h4>{{ overview.downloads_total }}</h4><p>Downloads</p></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon purple"><i class="ri-money-dollar-circle-line"></i></div>
+    <div class="admin-stat-info"><h4>${{ overview.revenue_total|floatformat:0 }}</h4><p>Revenue</p></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon red"><i class="ri-shopping-bag-4-line"></i></div>
+    <div class="admin-stat-info"><h4>{{ overview.orders_total }}</h4><p>Orders</p></div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon cyan"><i class="ri-mail-send-line"></i></div>
+    <div class="admin-stat-info"><h4>{{ overview.subscribers }}</h4><p>Subscribers</p></div>
+  </div>
+</div>
+
+<div class="admin-chart-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Revenue</h3></div>
+    <div class="admin-card-body">
+      <div class="chart-bars">
+        {% for d in revenue_data %}
+        <div class="chart-bar" style="height: {{ d.revenue|floatformat:0 }}px;" title="${{ d.revenue|floatformat:2 }}"></div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for d in revenue_data %}<span>{{ d.month }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Downloads</h3></div>
+    <div class="admin-card-body">
+      <div class="chart-bars">
+        {% for d in downloads_data %}
+        <div class="chart-bar" style="height: {{ d.count|add:5 }}px;" title="{{ d.count }} downloads"></div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for d in downloads_data %}<span>{{ d.month }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-chart-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>User Registrations</h3></div>
+    <div class="admin-card-body">
+      <div class="chart-bars">
+        {% for d in user_registrations %}
+        <div class="chart-bar" style="height: {{ d.count|add:5 }}px;" title="{{ d.count }} users"></div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for d in user_registrations %}<span>{{ d.month }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Top Searches</h3></div>
+    <div class="admin-card-body">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span class="dash-badge" style="font-size:12px;">UI Kit</span>
+        <span class="dash-badge" style="font-size:12px;">Figma</span>
+        <span class="dash-badge" style="font-size:12px;">Dashboard</span>
+        <span class="dash-badge" style="font-size:12px;">Mobile App</span>
+        <span class="dash-badge" style="font-size:12px;">Landing Page</span>
+        <span class="dash-badge" style="font-size:12px;">Wireframe</span>
+        <span class="dash-badge" style="font-size:12px;">Icon Set</span>
+        <span class="dash-badge" style="font-size:12px;">Prototype</span>
+        <p style="color:var(--text-dim);font-size:12px;margin-top:12px;">Top search terms based on search analytics</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Top Designs by Downloads</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>#</th><th>Design</th><th>Downloads</th><th>Views</th><th>Est. Revenue</th></tr></thead>
+        <tbody>
+          {% for d in top_designs %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><strong>{{ d.title }}</strong></td>
+            <td>{{ d.downloads }}</td>
+            <td>{{ d.views }}</td>
+            <td>${{ d.revenue|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-dim);">No data yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Most Viewed</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>#</th><th>Design</th><th>Views</th></tr></thead>
+        <tbody>
+          {% for d in most_viewed %}
+          <tr><td>{{ forloop.counter }}</td><td>{{ d.title }}</td><td>{{ d.views }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;padding:30px;color:var(--text-dim);">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Category Breakdown</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Category</th><th>Designs</th></tr></thead>
+        <tbody>
+          {% for c in categories %}
+          <tr><td>{{ c.name }}</td><td>{{ c.count }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" style="text-align:center;padding:30px;color:var(--text-dim);">No categories</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Recent Activity</h3></div>
+    <div class="admin-card-body no-pad">
+      <div style="max-height:300px;overflow-y:auto;">
+        {% for act in recent_activity %}
+        <div style="padding:8px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span class="dash-badge" style="font-size:9px;">{{ act.action }}</span>
+          <span style="color:var(--text-muted);flex:1;">{{ act.description|truncatechars:50 }}</span>
+          <span style="color:var(--text-dim);font-size:10px;">{{ act.created_at|timesince }} ago</span>
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:30px;color:var(--text-dim);">No activity</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

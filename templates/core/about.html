@@ -1,0 +1,186 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}About DesignStore — Premium Figma UI Kits & AI Design Marketplace{% endblock %}
+{% block meta_description %}Learn about DesignStore, the premier marketplace for premium Figma UI kits, AI design resources and design systems trusted by thousands of designers, startups and businesses worldwide.{% endblock %}
+{% block meta_keywords %}about designstore, figma ui kit marketplace, ai design marketplace, premium design resources, design community{% endblock %}
+
+{% block og_title %}About DesignStore — Premium Figma & AI Design Marketplace{% endblock %}
+{% block og_description %}Discover the story behind DesignStore, the leading marketplace for premium Figma UI kits, AI design resources and design systems.{% endblock %}
+
+{% block twitter_title %}About DesignStore — Figma + AI Design Marketplace{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="page-hero">
+  <div class="container">
+    <span class="section-badge">About Us</span>
+    <h1>Empowering Designers<br>with Premium Resources</h1>
+    <p>We believe great products start with great design. DesignStore connects creators with pixel-perfect Figma UI kits and AI design resources.</p>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>500+</h3>
+        <p>Premium Designs</p>
+      </div>
+      <div class="stat-card">
+        <h3>25K+</h3>
+        <p>Downloads</p>
+      </div>
+      <div class="stat-card">
+        <h3>10K+</h3>
+        <p>Happy Designers</p>
+      </div>
+      <div class="stat-card">
+        <h3>4.9</h3>
+        <p>Average Rating</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORY ================= -->
+<section class="section">
+  <div class="container about-story">
+    <div class="about-story-content">
+      <span class="section-badge">Our Story</span>
+      <h2>Built by Designers,<br>for Designers</h2>
+      <p>DesignStore was founded with a simple mission — to make professional-grade Figma resources accessible to every designer, whether you're a solo creator or part of a growing team.</p>
+      <p>We partner with top-tier designers worldwide to curate a collection of UI kits, dashboards, landing pages, and design systems that meet the highest standards of quality and craftsmanship.</p>
+      <p>Every resource on our platform is thoroughly tested, regularly updated, and comes with comprehensive documentation — so you can spend less time searching and more time creating.</p>
+      <div class="about-story-cta">
+        <a href="{% url 'designs:design_list' %}" class="btn-primary btn-lg">Browse Designs</a>
+        <a href="{% url 'core:contact' %}" class="btn-ghost btn-lg">Get in Touch</a>
+      </div>
+    </div>
+    <div class="about-story-visual">
+      <div class="about-story-card">
+        <i class="ri-palette-line"></i>
+        <h4>Curated Collection</h4>
+        <p>Every design hand-picked for quality</p>
+      </div>
+      <div class="about-story-card">
+        <i class="ri-user-smile-line"></i>
+        <h4>Designer First</h4>
+        <p>Built with real workflows in mind</p>
+      </div>
+      <div class="about-story-card">
+        <i class="ri-refresh-line"></i>
+        <h4>Regular Updates</h4>
+        <p>Fresh resources added every week</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VALUES ================= -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-center">
+      <span class="section-badge">Our Values</span>
+      <h2>What Drives Us</h2>
+      <p>These core principles shape every decision we make and every resource we offer.</p>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-icon"><i class="ri-star-line"></i></div>
+        <h3>Quality First</h3>
+        <p>Every design is reviewed by our team to ensure it meets professional standards before it reaches our marketplace.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="ri-hand-heart-line"></i></div>
+        <h3>Community</h3>
+        <p>We believe in supporting the design community — from fair creator compensation to free resources for learners.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="ri-flashlight-line"></i></div>
+        <h3>Innovation</h3>
+        <p>We stay ahead of design trends, bringing you modern components that work with the latest Figma features and workflows.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="ri-shield-check-line"></i></div>
+        <h3>Trust & Safety</h3>
+        <p>Your downloads are safe, your data is protected, and every purchase is backed by our satisfaction guarantee.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="ri-rocket-line"></i></div>
+        <h3>Speed & Efficiency</h3>
+        <p>We optimize for your workflow — fast downloads, instant access, and resources that help you ship products faster.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon"><i class="ri-global-line"></i></div>
+        <h3>Global Reach</h3>
+        <p>Designers from over 100 countries trust DesignStore. We're building a truly global resource for the design community.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-center">
+      <span class="section-badge">Our Team</span>
+      <h2>Meet the People Behind DesignStore</h2>
+      <p>A small team with big ambitions, dedicated to supporting the global design community.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">
+          <i class="ri-user-line"></i>
+        </div>
+        <h3>Alex Rivera</h3>
+        <span>Founder & CEO</span>
+        <p>Former product designer with 10+ years of experience. Passionate about empowering creators.</p>
+        <div class="team-social">
+          <a href="#" aria-label="Twitter"><i class="ri-twitter-x-line"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="ri-linkedin-line"></i></a>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">
+          <i class="ri-user-line"></i>
+        </div>
+        <h3>Sarah Chen</h3>
+        <span>Head of Design</span>
+        <p>Curates and reviews every design on the platform. Ensures every resource meets our quality bar.</p>
+        <div class="team-social">
+          <a href="#" aria-label="Twitter"><i class="ri-twitter-x-line"></i></a>
+          <a href="#" aria-label="Dribbble"><i class="ri-dribbble-line"></i></a>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">
+          <i class="ri-user-line"></i>
+        </div>
+        <h3>Marcus Johnson</h3>
+        <span>Community Lead</span>
+        <p>Builds relationships with designers worldwide. Runs our ambassador program and events.</p>
+        <div class="team-social">
+          <a href="#" aria-label="Twitter"><i class="ri-twitter-x-line"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="ri-linkedin-line"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Ready to Start Creating?</h2>
+    <p>Join thousands of designers building better products with DesignStore. Browse our collection and find your next resource.</p>
+    <div class="hero-buttons">
+      <a href="{% url 'designs:design_list' %}" class="btn-primary btn-lg">Explore Designs</a>
+      <a href="{% url 'core:contact' %}" class="btn-secondary btn-lg">Contact Us</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

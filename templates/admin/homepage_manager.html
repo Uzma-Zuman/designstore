@@ -1,0 +1,114 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Homepage Manager{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Homepage Sections</h1><p>Arrange and manage homepage sections</p></div>
+</div>
+
+<div class="admin-content-grid single">
+  <div class="admin-card mb-24">
+    <div class="admin-card-header"><h3>Add New Section</h3></div>
+    <div class="admin-card-body">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <div class="dash-form-grid">
+          {% for field in form %}
+          <div class="dash-form-group {% if field.name == 'content' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-actions" style="margin-top:16px;"><button type="submit" class="btn-primary btn-sm"><i class="ri-add-line"></i> Add Section</button></div>
+      </form>
+    </div>
+  </div>
+
+  {% for section in sections %}
+  <div class="admin-card mb-24" data-section-id="{{ section.id }}">
+    <div class="admin-card-header">
+      <h3>{{ section.get_section_type_display }}{% if section.title %}: {{ section.title }}{% endif %}</h3>
+      <div style="display:flex;gap:8px;">
+        <span class="admin-btn-sm" style="cursor:move;"><i class="ri-drag-move-2-line"></i></span>
+        <form method="post" style="display:inline;" onsubmit="return confirm('Delete this section?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="section_id" value="{{ section.id }}">
+          <button type="submit" class="admin-btn-sm danger"><i class="ri-delete-bin-line"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="admin-card-body">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update">
+        <input type="hidden" name="section_id" value="{{ section.id }}">
+        <div class="dash-form-grid">
+          <div class="dash-form-group">
+            <label>Section Type</label>
+            <select name="section_type">
+              {% for key, label in section.SECTION_TYPES %}
+              <option value="{{ key }}" {% if section.section_type == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="dash-form-group">
+            <label>Title</label>
+            <input type="text" name="title" value="{{ section.title }}">
+          </div>
+          <div class="dash-form-group full">
+            <label>Subtitle</label>
+            <textarea name="subtitle" rows="2">{{ section.subtitle }}</textarea>
+          </div>
+          <div class="dash-form-group full">
+            <label>Content (JSON)</label>
+            <textarea name="content" rows="3" class="json-input">{{ section.content|default:'' }}</textarea>
+          </div>
+          <div class="dash-form-group">
+            <label>Order</label>
+            <input type="number" name="order" value="{{ section.order }}">
+          </div>
+          <div class="dash-form-group">
+            <label>Active</label>
+            <select name="is_active">
+              <option value="true" {% if section.is_active %}selected{% endif %}>Yes</option>
+              <option value="false" {% if not section.is_active %}selected{% endif %}>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:16px;"><button type="submit" class="btn-primary btn-sm"><i class="ri-save-line"></i> Update</button></div>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="admin-card" style="text-align:center;padding:60px;">
+    <i class="ri-layout-line" style="font-size:48px;color:var(--text-dim);display:block;margin-bottom:16px;"></i>
+    <h3 style="margin-bottom:8px;">No Sections Yet</h3>
+    <p style="color:var(--text-muted);">Add your first homepage section above.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block admin_extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var container = document.querySelector('.admin-content-grid.single');
+  if (container) {
+    new Sortable(container, {
+      handle: '.admin-btn-sm[style*="move"]',
+      animation: 150,
+      onEnd: function() {
+        var order = [];
+        document.querySelectorAll('[data-section-id]').forEach(function(el) {
+          order.push(el.dataset.sectionId);
+        });
+        console.log('New order:', order);
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

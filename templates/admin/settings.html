@@ -1,0 +1,73 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Website Settings{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Website Settings</h1><p>Configure all site-wide settings</p></div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="admin-tab-nav">
+    {% for group in groups %}
+    <button type="button" class="admin-tab-btn {% if forloop.first %}active{% endif %}" data-tab="{{ group }}">{{ group|title }}</button>
+    {% endfor %}
+  </div>
+
+  {% for group in groups %}
+  <div id="tab-{{ group }}" class="admin-tab-content {% if forloop.first %}active{% endif %}">
+    <div class="admin-card mb-24">
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          {% with group_settings=settings_by_group|dictsort:group %}
+          {% for setting in settings_by_group|default:group %}
+          {% if setting.group == group %}
+          <div class="dash-form-group {% if setting.setting_type == 'json' %}full{% endif %}">
+            <label for="setting_{{ setting.key }}">{{ setting.label|default:setting.key|title }}</label>
+            {% if setting.setting_type == 'boolean' %}
+            <select name="setting_{{ setting.key }}" id="setting_{{ setting.key }}">
+              <option value="true" {% if setting.value == 'true' %}selected{% endif %}>Enabled</option>
+              <option value="false" {% if setting.value == 'false' %}selected{% endif %}>Disabled</option>
+            </select>
+            {% elif setting.setting_type == 'json' %}
+            <textarea name="setting_{{ setting.key }}" id="setting_{{ setting.key }}" rows="4" class="json-input">{{ setting.value }}</textarea>
+            {% elif setting.setting_type == 'color' %}
+            <input type="color" name="setting_{{ setting.key }}" id="setting_{{ setting.key }}" value="{{ setting.value }}" style="height:48px;padding:4px;">
+            {% elif setting.setting_type == 'image' %}
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" name="setting_{{ setting.key }}" id="setting_{{ setting.key }}" value="{{ setting.value }}" placeholder="/media/...">
+              {% if setting.value %}<img src="{{ setting.value }}" style="height:40px;width:40px;object-fit:cover;border-radius:6px;" alt="Setting Image" loading="lazy">{% endif %}
+            </div>
+            {% else %}
+            <input type="text" name="setting_{{ setting.key }}" id="setting_{{ setting.key }}" value="{{ setting.value }}" placeholder="Enter {{ setting.key|title }}">
+            {% endif %}
+            <input type="hidden" name="type_{{ setting.key }}" value="{{ setting.setting_type }}">
+          </div>
+          {% endif %}
+          {% empty %}
+          <p style="color:var(--text-dim);grid-column:1/-1;">No settings in this group yet. Settings appear when saved.</p>
+          {% endfor %}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="form-actions"><button type="submit" class="btn-primary"><i class="ri-save-line"></i> Save All Settings</button></div>
+</form>
+{% endblock %}
+
+{% block admin_extra_js %}
+<script>
+(function() {
+  document.querySelectorAll('.admin-tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.admin-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-tab-content').forEach(function(c) { c.classList.remove('active'); });
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Subscription History | DesignStore{% endblock %}
+
+{% block content %}
+<section class="section section--history">
+  <div class="container container--narrow">
+    <div class="page-header">
+      <h1>Subscription History</h1>
+      <a href="{% url 'accounts:subscription_plans' %}" class="btn-secondary btn-sm">View Plans</a>
+    </div>
+
+    {% if subscriptions %}
+    <div class="history-list">
+      {% for sub in subscriptions %}
+      <div class="history-item">
+        <div class="history-left">
+          <div class="history-icon"><i class="ri-vip-crown-2-fill"></i></div>
+          <div>
+            <strong>{{ sub.plan.name }}</strong>
+            <span class="text-muted">{{ sub.created_at|date:"M d, Y" }} — {{ sub.end_date|date:"M d, Y" }}</span>
+          </div>
+        </div>
+        <div class="history-right">
+          <span class="dash-badge {% if sub.status == 'active' %}completed{% elif sub.status == 'cancelled' %}cancelled{% else %}pending{% endif %}">{{ sub.status|capfirst }}</span>
+          <span class="text-muted">${{ sub.plan.price }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="ri-history-line"></i>
+      <h3>No subscription history</h3>
+      <p>You haven't subscribed to any plan yet.</p>
+      <a href="{% url 'accounts:subscription_plans' %}" class="btn-primary">View Plans</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

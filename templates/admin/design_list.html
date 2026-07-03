@@ -1,0 +1,145 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Designs{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Designs</h1><p>Manage all designs — {{ designs.count }} total</p></div>
+  <div class="admin-header-right">
+    <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="admin-search-bar" style="width:180px;">
+        <i class="ri-search-line"></i>
+        <input type="text" name="q" placeholder="Search..." value="{{ request.GET.q }}">
+      </div>
+      <select name="category" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c.id }}" {% if request.GET.category|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <select name="type" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Types</option>
+        <option value="free" {% if request.GET.type == 'free' %}selected{% endif %}>Free</option>
+        <option value="premium" {% if request.GET.type == 'premium' %}selected{% endif %}>Premium</option>
+      </select>
+      <select name="status" onchange="this.form.submit()" class="admin-filter-select">
+        <option value="">All Status</option>
+        <option value="published" {% if request.GET.status == 'published' %}selected{% endif %}>Published</option>
+        <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+        <option value="archived" {% if request.GET.status == 'archived' %}selected{% endif %}>Archived</option>
+      </select>
+    </form>
+    <a href="{% url 'dashboard:design_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> Add Design</a>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <form method="post" action="{% url 'dashboard:design_bulk_action' %}" id="bulkForm">
+      {% csrf_token %}
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th style="width:40px;"><input type="checkbox" id="selectAll" style="accent-color:var(--gold);"></th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Downloads</th>
+            <th>Status</th>
+            <th>Flags</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in designs %}
+          <tr>
+            <td><input type="checkbox" name="design_ids" value="{{ d.id }}" class="design-check" style="accent-color:var(--gold);"></td>
+            <td>
+              <strong>{{ d.title }}</strong>
+              <div style="font-size:11px;color:var(--text-dim);">{{ d.slug }}</div>
+            </td>
+            <td>{{ d.category.name|default:"—" }}</td>
+            <td><span class="dash-badge {% if d.type == 'premium' %}completed{% else %}pending{% endif %}">{{ d.type }}</span></td>
+            <td>{% if d.price %}${{ d.price }}{% else %}—{% endif %}</td>
+            <td>{{ d.downloads }}</td>
+            <td><span class="dash-badge {% if d.status == 'published' %}completed{% elif d.status == 'draft' %}pending{% else %}cancelled{% endif %}">{{ d.status }}</span></td>
+            <td>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                {% if d.is_featured %}<span class="dash-badge completed" title="Featured">F</span>{% endif %}
+                {% if d.is_trending %}<span class="dash-badge processing" title="Trending">T</span>{% endif %}
+                {% if d.is_new %}<span class="dash-badge" style="background:var(--blue);color:#fff;" title="New">N</span>{% endif %}
+                {% if d.is_on_sale %}<span class="dash-badge danger" title="Sale">S</span>{% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="admin-action-group">
+                <a href="{% url 'dashboard:design_edit' d.id %}" class="admin-btn-sm" title="Edit"><i class="ri-edit-line"></i></a>
+                <a href="{% url 'dashboard:design_duplicate' d.id %}" class="admin-btn-sm" title="Duplicate" onclick="return confirm('Duplicate this design?')"><i class="ri-file-copy-line"></i></a>
+                {% if d.status != 'archived' %}
+                <a href="{% url 'dashboard:design_archive' d.id %}" class="admin-btn-sm" title="Archive" onclick="return confirm('Archive this design?')"><i class="ri-archive-line"></i></a>
+                {% else %}
+                <a href="{% url 'dashboard:design_restore' d.id %}" class="admin-btn-sm success" title="Restore"><i class="ri-refresh-line"></i></a>
+                {% endif %}
+                <a href="{% url 'dashboard:design_toggle_flag' d.id 'featured' %}" class="admin-btn-sm {% if d.is_featured %}success{% endif %}" title="Toggle Featured"><i class="ri-star-line"></i></a>
+                <a href="{% url 'dashboard:design_toggle_flag' d.id 'trending' %}" class="admin-btn-sm {% if d.is_trending %}success{% endif %}" title="Toggle Trending"><i class="ri-fire-line"></i></a>
+                <form method="post" action="{% url 'dashboard:design_delete' d.id %}" style="display:inline;" onsubmit="return confirm('Delete this design permanently?')">{% csrf_token %}
+                  <button type="submit" class="admin-btn-sm danger" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" style="text-align:center;padding:60px;color:var(--text-dim);">No designs found. <a href="{% url 'dashboard:design_create' %}" style="color:var(--gold);">Create one</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </form>
+  </div>
+  <div class="admin-card-footer" id="bulkActions" style="display:none;padding:12px 16px;border-top:1px solid var(--border-default);">
+    <form method="post" action="{% url 'dashboard:design_bulk_action' %}" style="display:flex;gap:8px;align-items:center;">
+      {% csrf_token %}
+      <span id="selectedCount" style="color:var(--text-muted);font-size:13px;">0 selected</span>
+      <select name="bulk_action" class="admin-filter-select" style="padding:6px 12px;">
+        <option value="">Bulk Action</option>
+        <option value="delete">Delete</option>
+        <option value="publish">Publish</option>
+        <option value="draft">Set to Draft</option>
+        <option value="archive">Archive</option>
+        <option value="feature">Feature</option>
+        <option value="unfeature">Unfeature</option>
+        <option value="premium">Set Premium</option>
+        <option value="free">Set Free</option>
+      </select>
+      <button type="submit" class="admin-btn-sm" onclick="return confirm('Apply bulk action?')">Apply</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_extra_js %}
+<script>
+(function() {
+  var selectAll = document.getElementById('selectAll');
+  var checks = document.querySelectorAll('.design-check');
+  var bulkActions = document.getElementById('bulkActions');
+  var selectedCount = document.getElementById('selectedCount');
+
+  function updateBulk() {
+    var checked = document.querySelectorAll('.design-check:checked');
+    if (checked.length > 0) {
+      bulkActions.style.display = 'flex';
+      selectedCount.textContent = checked.length + ' selected';
+    } else {
+      bulkActions.style.display = 'none';
+    }
+  }
+
+  if (selectAll) {
+    selectAll.addEventListener('change', function() {
+      checks.forEach(function(c) { c.checked = selectAll.checked; });
+      updateBulk();
+    });
+  }
+  checks.forEach(function(c) {
+    c.addEventListener('change', updateBulk);
+  });
+})();
+</script>
+{% endblock %}

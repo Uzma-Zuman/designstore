@@ -1,0 +1,30 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Blog Categories{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Blog Categories</h1><p>Manage blog categories — {{ categories.count }} total</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:blog_category_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> Add Category</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Slug</th><th>Posts</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.slug }}</td>
+          <td>{{ c.post_count }}</td>
+          <td>
+            <a href="{% url 'dashboard:blog_category_edit' c.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i></a>
+            <a href="{% url 'dashboard:blog_category_delete' c.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete category?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;padding:60px;color:var(--text-dim);">No categories yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

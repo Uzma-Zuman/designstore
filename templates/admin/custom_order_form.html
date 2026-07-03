@@ -1,0 +1,27 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Manage Custom Order{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Custom Order #{{ custom_order.id }}</h1><p>{{ custom_order.project_type|default:"Design Request" }}</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:custom_order_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="dash-form-grid">
+        {% for field in form %}
+        <div class="dash-form-group {% if field.name in 'description,admin_notes,response' %}full{% endif %}">
+          <label>{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions" style="margin-top:24px;">
+        <button type="submit" class="btn-primary">Update Order</button>
+        <a href="{% url 'dashboard:custom_order_delete' custom_order.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete this request?')"><i class="ri-delete-bin-line"></i> Delete</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

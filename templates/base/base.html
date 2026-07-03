@@ -1,0 +1,117 @@
+{% load static %}
+{% load seo_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  {% block seo_meta %}
+  <title>{% block title %}DesignStore | Premium Figma UI Kits & AI Design Resources{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Premium marketplace for Figma UI kits and AI design resources. Download dashboards, landing pages, mobile UI kits, AI SaaS templates, chatbot interfaces and more.{% endblock %}">
+  {% block meta_keywords_block %}<meta name="keywords" content="{% block meta_keywords %}figma ui kits, ai design resources, figma templates, ai ui kits, dashboard design, saas templates, landing pages, mobile ui, design systems, ai dashboard, ai chatbot ui{% endblock %}">{% endblock %}
+  <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+  <meta name="robots" content="{% block robots %}index,follow{% endblock %}">
+  <meta name="author" content="DesignStore">
+  <meta name="theme-color" id="themeColor" content="#050816">
+  <meta name="generator" content="DesignStore">
+  <meta name="rating" content="general">
+
+  {% block open_graph %}
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}DesignStore — Premium Figma & AI Design Marketplace{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Premium marketplace for Figma UI Kits and AI Design Resources. Download beautiful templates crafted by professionals.{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{% static 'images/og-image.jpg' %}{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:site_name" content="DesignStore">
+  <meta property="og:locale" content="en_US">
+  {% endblock %}
+
+  {% block twitter_cards %}
+  <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
+  <meta name="twitter:title" content="{% block twitter_title %}DesignStore — Figma + AI Design Marketplace{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}Premium Figma UI Kits and AI Design Resources for modern creators.{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{% static 'images/og-image.jpg' %}{% endblock %}">
+  <meta name="twitter:site" content="@designstore">
+  <meta name="twitter:creator" content="@designstore">
+  {% endblock %}
+  {% endblock %}
+
+  {% block json_ld %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "DesignStore",
+    "url": "{{ request.scheme }}://{{ request.get_host }}",
+    "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/favicon.png' %}",
+    "description": "Premium marketplace for Figma UI kits and AI design resources for modern designers and developers.",
+    "sameAs": [
+      "https://twitter.com/designstore",
+      "https://facebook.com/designstore",
+      "https://dribbble.com/designstore",
+      "https://behance.net/designstore"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "DesignStore",
+    "url": "{{ request.scheme }}://{{ request.get_host }}",
+    "description": "Premium marketplace for Figma UI kits, AI design resources, templates, components, and design systems.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "{{ request.scheme }}://{{ request.get_host }}/designs/search/?q={search_term_string}"
+      },
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+  {% endblock %}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="hidden">{% csrf_token %}</div>
+
+  <div class="bg-glow">
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+  </div>
+
+  {% include 'components/navbar.html' %}
+  {% include 'components/search_bar.html' %}
+
+  <main id="mainContent">
+    {% block breadcrumbs_section %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'components/footer.html' %}
+
+  <a href="{% url 'ai_generator:home' %}" id="aiFloatBtn" class="ai-float-btn" aria-label="AI Design Generator">
+    <i class="ri-ai-generate"></i>
+    <span class="ai-float-label">AI Generator</span>
+    <span class="ai-float-pulse"></span>
+  </a>
+
+  <button id="scrollTop" class="hidden" aria-label="Scroll to top">
+    <i class="ri-arrow-up-line"></i>
+  </button>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

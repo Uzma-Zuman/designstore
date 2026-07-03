@@ -1,0 +1,37 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Custom Design Requests{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Custom Design Requests</h1><p>{{ custom_orders.count }} total requests</p></div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:custom_order_list' %}" class="admin-btn-sm {% if not request.GET.status %}active{% endif %}">All</a>
+    {% for key, label in custom_orders.model.STATUS_CHOICES %}
+    <a href="{% url 'dashboard:custom_order_list' %}?status={{ key }}" class="admin-btn-sm {% if request.GET.status == key %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Type</th><th>Budget</th><th>Deadline</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for o in custom_orders %}
+        <tr>
+          <td><strong>#{{ o.id }}</strong></td>
+          <td>{{ o.user.username|default:o.contact_email|default:"Anonymous" }}</td>
+          <td>{{ o.contact_email|default:"—" }}</td>
+          <td><span class="dash-badge">{{ o.project_type|default:"—" }}</span></td>
+          <td>{% if o.budget %}${{ o.budget }}{% else %}—{% endif %}</td>
+          <td style="font-size:12px;">{% if o.deadline %}{{ o.deadline|date:"M d, Y" }}{% else %}—{% endif %}</td>
+          <td><span class="dash-badge {% if o.status == 'completed' %}completed{% elif o.status == 'cancelled' %}cancelled{% else %}pending{% endif %}">{{ o.status }}</span></td>
+          <td>{{ o.created_at|date:"M d" }}</td>
+          <td><a href="{% url 'dashboard:custom_order_update' o.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i> Manage</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="text-align:center;padding:60px;color:var(--text-dim);">No custom design requests</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

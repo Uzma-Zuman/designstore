@@ -1,0 +1,249 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Design Studio | DesignStore</title>
+  <meta name="robots" content="noindex,nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ai-studio.css' %}">
+</head>
+<body>
+
+<div class="studio-body">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="studio-topbar">
+    <div class="studio-topbar-brand">
+      <i class="ri-ai-generate"></i>
+      AI Design <span>Studio</span>
+    </div>
+
+    <div class="studio-topbar-center">
+      <div class="studio-model-selector">
+        <i class="ri-sparkling-2-line"></i>
+        DesignAI <span style="color:var(--text-dim);font-size:11px;">v2.0</span>
+        <i class="ri-arrow-down-s-line" style="color:var(--text-dim);font-size:12px;"></i>
+      </div>
+    </div>
+
+    <div class="studio-topbar-right">
+      <button class="studio-topbar-btn studio-toggle-sidebar" title="Toggle Sidebar (Esc)">
+        <i class="ri-menu-line"></i>
+      </button>
+      <button class="studio-topbar-btn studio-toggle-preview" title="Toggle Preview">
+        <i class="ri-eye-line"></i>
+      </button>
+      <button class="studio-topbar-btn" title="Fullscreen" onclick="document.documentElement.requestFullscreen?.()">
+        <i class="ri-fullscreen-line"></i>
+      </button>
+      <a href="{% url 'ai_generator:my_designs' %}" class="studio-topbar-btn" title="My Designs">
+        <i class="ri-folder-open-line"></i>
+      </a>
+      <a href="{% url 'ai_generator:home' %}" class="studio-topbar-btn" title="Exit Studio">
+        <i class="ri-close-line"></i>
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <div class="studio-main">
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <aside class="studio-sidebar">
+      <div class="studio-sidebar-header">
+        <button class="studio-new-chat-btn">
+          <i class="ri-add-line"></i> New Chat
+        </button>
+      </div>
+
+      <div class="studio-sidebar-search">
+        <i class="ri-search-line"></i>
+        <input type="text" placeholder="Search chats... (Ctrl+K)" aria-label="Search chats">
+      </div>
+
+      <div class="studio-sidebar-nav">
+        <span class="studio-sidebar-tab active">Chats</span>
+        <span class="studio-sidebar-tab">Saved</span>
+        <span class="studio-sidebar-tab">Prompts</span>
+      </div>
+
+      <div class="studio-sidebar-list">
+        {% if recent_generations %}
+          {% for design in recent_generations %}
+          <div class="studio-chat-item">
+            <div class="studio-chat-item-icon"><i class="ri-message-line"></i></div>
+            <div class="studio-chat-item-info">
+              <div class="studio-chat-item-title">{{ design.prompt|truncatechars:40 }}</div>
+              <div class="studio-chat-item-date">{{ design.created_at|date:"M d" }}</div>
+            </div>
+            <div class="studio-chat-item-more"><i class="ri-more-fill"></i></div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center;padding:32px 16px;color:var(--text-dim);font-size:13px;">
+            <i class="ri-chat-1-line" style="font-size:28px;display:block;margin-bottom:12px;opacity:0.3;"></i>
+            No conversations yet<br>
+            <span style="font-size:12px;">Start a new chat to begin</span>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if folders %}
+      <div style="padding:8px;border-top:1px solid var(--border-subtle);">
+        <div style="font-size:11px;color:var(--text-dim);padding:4px 8px;text-transform:uppercase;letter-spacing:0.5px;">Folders</div>
+        {% for folder in folders %}
+        <div class="studio-chat-item" style="padding:6px 8px;">
+          <div class="studio-chat-item-icon" style="width:28px;height:28px;font-size:12px;"><i class="{{ folder.icon|default:'ri-folder-2-line' }}"></i></div>
+          <div class="studio-chat-item-info">
+            <div class="studio-chat-item-title">{{ folder.name }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+
+    <!-- ===== CENTER CHAT ===== -->
+    <div class="studio-chat">
+
+      <div class="studio-chat-header">
+        <div class="studio-chat-header-left">
+          <span class="studio-chat-header-title">
+            <span class="status-dot"></span>
+            Design Studio
+          </span>
+        </div>
+      </div>
+
+      <div class="studio-chat-messages" id="studioChatMessages">
+        <!-- Welcome Screen -->
+        <div class="studio-welcome" id="studioWelcome">
+          <div class="studio-welcome-icon">
+            <i class="ri-ai-generate"></i>
+          </div>
+          <h2>What would you like to design?</h2>
+          <p>Describe your design in natural language and I'll generate a professional UI for you. Try one of the examples below.</p>
+
+          <div class="studio-prompt-grid">
+            {% if prompt_examples %}
+              {% for prompt in prompt_examples %}
+              <button class="studio-prompt-chip" data-prompt="{{ prompt.text }}">
+                <i class="{{ prompt.icon|default:'ri-pencil-ruler-line' }}"></i>
+                {{ prompt.text }}
+              </button>
+              {% endfor %}
+            {% else %}
+              <button class="studio-prompt-chip" data-prompt="Create a modern fintech dashboard">
+                <i class="ri-bank-line"></i> Fintech Dashboard
+              </button>
+              <button class="studio-prompt-chip" data-prompt="Design a SaaS landing page">
+                <i class="ri-rocket-line"></i> SaaS Landing Page
+              </button>
+              <button class="studio-prompt-chip" data-prompt="Build a mobile banking app">
+                <i class="ri-smartphone-line"></i> Banking App
+              </button>
+              <button class="studio-prompt-chip" data-prompt="Create a CRM dashboard">
+                <i class="ri-user-3-line"></i> CRM Dashboard
+              </button>
+              <button class="studio-prompt-chip" data-prompt="Design an e-commerce mobile app">
+                <i class="ri-shopping-cart-line"></i> E-commerce App
+              </button>
+              <button class="studio-prompt-chip" data-prompt="Create an AI chatbot dashboard">
+                <i class="ri-robot-2-line"></i> AI Chatbot
+              </button>
+            {% endif %}
+          </div>
+
+          {% if not user.is_authenticated %}
+          <div style="margin-top:24px;padding:12px 20px;background:var(--gold-glow);border:1px solid var(--gold-border);border-radius:var(--radius-sm);">
+            <p style="color:var(--gold);font-size:13px;">
+              <i class="ri-vip-crown-line"></i>
+              <a href="{% url 'accounts:login' %}?next={% url 'ai_generator:studio' %}" style="color:var(--gold);text-decoration:underline;">Log in</a> or
+              <a href="{% url 'accounts:register' %}" style="color:var(--gold);text-decoration:underline;">register</a> to start generating designs.
+            </p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ===== INPUT AREA ===== -->
+      <div class="studio-input-area">
+        <div class="studio-input-toolbar">
+          <div class="studio-toolbar-group">
+            <button class="studio-toolbar-btn active" data-style="modern"><i class="ri-pencil-ruler-line"></i> Modern</button>
+            <button class="studio-toolbar-btn" data-style="minimal"><i class="ri-emotion-line"></i> Minimal</button>
+            <button class="studio-toolbar-btn" data-style="corporate"><i class="ri-building-line"></i> Corporate</button>
+            <button class="studio-toolbar-btn" data-style="glassmorphism"><i class="ri-blur-off-line"></i> Glass</button>
+          </div>
+          <div class="studio-toolbar-group">
+            <button class="studio-toolbar-btn" data-theme="light"><i class="ri-sun-line"></i></button>
+            <button class="studio-toolbar-btn active" data-theme="dark"><i class="ri-moon-line"></i></button>
+          </div>
+        </div>
+
+        <div class="studio-input-row">
+          <div class="studio-input-wrap">
+            <div class="studio-input-actions-left">
+              <button class="studio-input-attach-btn" title="Attach file"><i class="ri-attachment-line"></i></button>
+              <button class="studio-input-attach-btn" title="Voice input"><i class="ri-mic-line"></i></button>
+            </div>
+            <textarea class="studio-input-field" placeholder="Describe the design you want to create..." rows="1" {% if not user.is_authenticated %}disabled{% endif %}></textarea>
+            <div class="studio-input-actions-right">
+              <button class="studio-input-attach-btn" title="Improve prompt"><i class="ri-sparkling-line"></i></button>
+            </div>
+          </div>
+          <button class="studio-generate-btn" title="Generate" {% if not user.is_authenticated %}disabled{% endif %}>
+            <i class="ri-arrow-up-line"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RIGHT PREVIEW PANEL ===== -->
+    <aside class="studio-preview">
+      <div class="studio-preview-header">
+        <h3><i class="ri-eye-line"></i> Preview</h3>
+        <div class="studio-preview-actions">
+          <button class="studio-preview-btn" data-zoom="out" title="Zoom Out"><i class="ri-zoom-out-line"></i></button>
+          <button class="studio-preview-btn" data-zoom="in" title="Zoom In"><i class="ri-zoom-in-line"></i></button>
+          <button class="studio-preview-btn" data-preview="fullscreen" title="Toggle Preview"><i class="ri-layout-right-line"></i></button>
+        </div>
+      </div>
+
+      <div class="studio-preview-devices">
+        <button class="studio-device-btn active" data-device="desktop"><i class="ri-monitor-line"></i> Desktop</button>
+        <button class="studio-device-btn" data-device="tablet"><i class="ri-tablet-line"></i> Tablet</button>
+        <button class="studio-device-btn" data-device="mobile"><i class="ri-smartphone-line"></i> Mobile</button>
+      </div>
+
+      <div class="studio-preview-canvas">
+        <div class="studio-preview-frame desktop">
+          <div class="studio-preview-placeholder">
+            <i class="ri-paint-brush-line"></i>
+            <p>Your generated design will appear here</p>
+            <p style="font-size:12px;">Enter a prompt and click generate to start</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-preview-info">
+        <span class="studio-preview-info-item"><i class="ri-layout-line"></i> 0 screens</span>
+        <span class="studio-preview-info-item"><i class="ri-palette-line"></i> — palette</span>
+        <span class="studio-preview-info-item"><i class="ri-font-size"></i> — typography</span>
+        <span class="studio-preview-info-item"><i class="ri-grid-line"></i> — grid</span>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script src="{% static 'js/ai-studio.js' %}"></script>
+</body>
+</html>

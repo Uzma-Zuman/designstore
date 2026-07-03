@@ -1,0 +1,92 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Shopping Cart</h1>
+    <p>{{ cart_count }} item{{ cart_count|pluralize }} in your cart</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% if cart_items %}
+      <div class="cart-layout">
+        <div class="cart-items">
+          {% for item in cart_items %}
+            <div class="cart-item">
+              <div class="cart-item-preview">
+                {% if item.design.preview_image %}
+                  <img src="{{ item.design.preview_image.url }}" alt="{{ item.design.title }}" loading="lazy" title="{{ item.design.title }}">
+                {% else %}
+                  <i class="ri-image-2-fill"></i>
+                {% endif %}
+              </div>
+              <div class="cart-item-info">
+                <h3>{{ item.design.title }}</h3>
+                <p class="text-muted">{{ item.design.category.name }}</p>
+                {% if item.design.type == 'premium' %}
+                  <span class="featured-tag-sm premium">PREMIUM</span>
+                {% else %}
+                  <span class="featured-tag-sm">FREE</span>
+                {% endif %}
+              </div>
+              <div class="cart-item-qty">
+                <span>Qty: {{ item.qty }}</span>
+              </div>
+              <div class="cart-item-price">
+                {% if item.price > 0 %}
+                  ${{ item.subtotal }}
+                {% else %}
+                  Free
+                {% endif %}
+              </div>
+              <div class="cart-item-remove">
+                <a href="{% url 'cart:cart_remove' item.design.id %}" class="btn-icon danger" aria-label="Remove">
+                  <i class="ri-close-line"></i>
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="cart-summary-row">
+            <span>Subtotal</span>
+            <span>${{ cart_total }}</span>
+          </div>
+          <div class="cart-summary-row total">
+            <span>Total</span>
+            <span>${{ cart_total }}</span>
+          </div>
+          <a href="{% url 'checkout:checkout_view' %}" class="btn-primary btn-block">
+            <i class="ri-lock-2-line"></i> Proceed to Checkout
+          </a>
+          <a href="{% url 'designs:design_list' %}" class="btn-ghost btn-block">Continue Shopping</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="cart-empty">
+        <i class="ri-shopping-cart-2-line"></i>
+        <h2>Your cart is empty</h2>
+        <p>Looks like you haven't added any designs yet</p>
+        <a href="{% url 'designs:design_list' %}" class="btn-primary">Browse Designs</a>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

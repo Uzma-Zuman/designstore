@@ -1,0 +1,238 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Design Detail | AI Generator{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+<div class="container" style="padding-top:120px;">
+  {% for message in messages %}
+  <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="detail-hero">
+  <div class="container">
+    <div class="ai-dd-header">
+      <div>
+        <a href="{% url 'ai_generator:my_designs' %}" class="btn-ghost btn-sm"><i class="ri-arrow-left-line"></i> Back</a>
+        <h1 class="ai-dd-title">{{ design.prompt|truncatechars:60 }}</h1>
+        <p class="ai-dd-meta">
+          Generated {{ design.created_at|date:"M d, Y \a\t H:i" }} •
+          Version {{ design.version }} •
+          {{ design.downloads }} downloads •
+          {{ analytics.views }} views
+        </p>
+      </div>
+      <div class="ai-dd-actions">
+        <button class="btn-primary btn-sm download-btn" data-format="png"><i class="ri-download-2-line"></i> PNG</button>
+        <button class="btn-secondary btn-sm download-btn" data-format="jpg">JPG</button>
+        <button class="btn-secondary btn-sm download-btn" data-format="pdf">PDF</button>
+        <button class="btn-secondary btn-sm download-btn" data-format="svg">SVG</button>
+        <form method="post" action="{% url 'ai_generator:save_design' design.id %}" class="ai-dd-inline-form save-form">
+          {% csrf_token %}
+          <button type="submit" class="btn-secondary btn-sm"><i class="ri-save-line"></i> {% if design.is_saved %}Saved{% else %}Save{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'ai_generator:favorite_design' design.id %}" class="ai-dd-inline-form favorite-form">
+          {% csrf_token %}
+          <button type="submit" class="btn-secondary btn-sm"><i class="ri-heart-{% if design.is_favorite %}fill{% else %}line{% endif %}"></i></button>
+        </form>
+        <form method="post" action="{% url 'ai_generator:regenerate_design' design.id %}" class="ai-dd-inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn-secondary btn-sm"><i class="ri-refresh-line"></i> Regenerate</button>
+        </form>
+        <button class="btn-secondary btn-sm" id="shareBtn"><i class="ri-share-line"></i> Share</button>
+      </div>
+    </div>
+
+    <div class="ai-dd-grid">
+      <div>
+        <div class="ai-dd-preview" id="designPreview">
+          <i class="ri-ai-generate ai-dd-preview-icon"></i>
+          <h3>{{ design.prompt|truncatechars:50 }}</h3>
+          <p class="ai-dd-preview-hint">Preview will appear here once generated</p>
+        </div>
+
+        <div class="ai-dd-viewports">
+          <button class="ai-dd-viewport-item active" data-device="desktop">
+            <i class="ri-monitor-line"></i>
+            <span>Desktop</span>
+          </button>
+          <button class="ai-dd-viewport-item" data-device="tablet">
+            <i class="ri-tablet-line"></i>
+            <span>Tablet</span>
+          </button>
+          <button class="ai-dd-viewport-item" data-device="mobile">
+            <i class="ri-smartphone-line"></i>
+            <span>Mobile</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <!-- Version History -->
+        <div class="ai-dd-side-panel">
+          <h4 class="ai-dd-side-title">Version History</h4>
+          <div class="ai-dd-versions-list">
+            <!-- Current version -->
+            <div class="ai-dd-version-card active">
+              <div class="ai-dd-version-top">
+                <strong>v{{ design.version }} (current)</strong>
+                <span class="ai-dd-version-time">now</span>
+              </div>
+              <p class="ai-dd-version-summary">{{ design.prompt|truncatechars:50 }}</p>
+            </div>
+            {% for v in versions %}
+            <div class="ai-dd-version-card">
+              <div class="ai-dd-version-top">
+                <strong>v{{ v.version_number }}</strong>
+                <span class="ai-dd-version-time">{{ v.created_at|timesince }} ago</span>
+              </div>
+              {% if v.changes_summary %}
+                <p class="ai-dd-version-summary">{{ v.changes_summary }}</p>
+              {% endif %}
+            </div>
+            {% empty %}
+            {% endfor %}
+          </div>
+          {% if not versions %}
+          <p class="ai-dd-empty-text">No version history yet</p>
+          {% endif %}
+        </div>
+
+        <!-- Edit Prompt -->
+        <div class="ai-dd-side-panel">
+          <form method="post" action="{% url 'ai_generator:edit_prompt' design.id %}" id="editPromptForm">
+            {% csrf_token %}
+            <label class="ai-dd-form-label">Edit Prompt</label>
+            <textarea name="prompt" class="input ai-dd-textarea" placeholder="Edit your prompt...">{{ design.prompt }}</textarea>
+            <button type="submit" class="btn-primary btn-sm ai-dd-submit"><i class="ri-refresh-line"></i> Regenerate</button>
+          </form>
+        </div>
+
+        <!-- Tags -->
+        <div class="ai-dd-side-panel">
+          <h4 class="ai-dd-side-title">Design Info</h4>
+          <div class="ai-dd-info-row"><span>Type</span><span class="ai-dd-info-value">{{ design.get_design_type_display }}</span></div>
+          <div class="ai-dd-info-row"><span>Status</span><span class="ai-dd-info-value status-{{ design.status }}">{{ design.status|title }}</span></div>
+          <div class="ai-dd-info-row"><span>Edits</span><span class="ai-dd-info-value">{{ design.edits_count }}</span></div>
+          {% if design.tags %}
+          <div class="ai-dd-tags">
+            {% for tag in design.tags.split ',' %}
+            <span class="ai-dd-tag">{{ tag|trim }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  var preview = document.getElementById('designPreview');
+  var viewportBtns = document.querySelectorAll('.ai-dd-viewport-item');
+  var saveForms = document.querySelectorAll('.save-form, .favorite-form');
+  var shareBtn = document.getElementById('shareBtn');
+  var downloadBtns = document.querySelectorAll('.download-btn');
+  var editForm = document.getElementById('editPromptForm');
+
+  // Viewport switching
+  viewportBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      viewportBtns.forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      var device = this.dataset.device;
+      if (device === 'mobile') {
+        preview.style.maxWidth = '375px';
+        preview.style.margin = '0 auto';
+      } else if (device === 'tablet') {
+        preview.style.maxWidth = '768px';
+        preview.style.margin = '0 auto';
+      } else {
+        preview.style.maxWidth = '100%';
+        preview.style.margin = '0';
+      }
+    });
+  });
+
+  // Inline AJAX saves/favorites
+  saveForms.forEach(function(form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var btn = this.querySelector('button[type="submit"]');
+      var formData = new FormData(this);
+      fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.status === 'ok') {
+          if (d.hasOwnProperty('is_saved')) {
+            btn.innerHTML = '<i class="ri-save-line"></i> ' + (d.is_saved ? 'Saved' : 'Save');
+          }
+          if (d.hasOwnProperty('is_favorite')) {
+            btn.innerHTML = '<i class="ri-heart-' + (d.is_favorite ? 'fill' : 'line') + '"></i>';
+          }
+        }
+      });
+    });
+  });
+
+  // Share
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function() {
+      var formData = new FormData();
+      formData.append('is_public', 'true');
+      formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+      fetch('{% url "ai_generator:share_design" design.id %}', {
+        method: 'POST',
+        body: formData,
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.share_url) {
+          navigator.clipboard.writeText(d.share_url).then(function() {
+            alert('Share link copied to clipboard!');
+          }).catch(function() {
+            prompt('Share this link:', d.share_url);
+          });
+        }
+      });
+    });
+  }
+
+  // Download tracking
+  downloadBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var fmt = this.dataset.format;
+      fetch('{% url "ai_generator:record_download" design.id %}', {
+        method: 'POST',
+        body: new URLSearchParams({format: fmt, csrfmiddlewaretoken: '{{ csrf_token }}'}),
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'}
+      });
+    });
+  });
+
+  // Edit prompt auto-version
+  if (editForm) {
+    editForm.addEventListener('submit', function(e) {
+      var textarea = this.querySelector('textarea');
+      if (!textarea.value.trim()) {
+        e.preventDefault();
+        alert('Please enter a prompt.');
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

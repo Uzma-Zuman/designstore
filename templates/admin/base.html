@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}{% endblock %} | DesignStore Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <style>
+    body { background: var(--bg-primary); font-family: 'Inter', -apple-system, sans-serif; }
+    #header, #container, #content, #content-main { max-width: none !important; }
+    .admin-standalone { padding: 40px 24px; max-width: 1200px; margin: 0 auto; }
+  </style>
+  {% block extrastyle %}{% endblock %}
+  {% block extrahead %}{% endblock %}
+  {% block blockbots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+</head>
+<body class="{% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}" data-admin-utc-offset="{% now "Z" %}">
+
+  <!-- Container -->
+  <div id="container">
+    {% if not is_popup %}
+      {% block usertools %}
+        {% if has_permission %}
+          <div id="user-tools">
+            {% block welcome-msg %}
+              Welcome <strong>{% firstof user.get_short_name user.get_username %}</strong>.
+            {% endblock %}
+            {% block userlinks %}
+              {% if site_url %}
+                <a href="{{ site_url }}">View site</a> /
+              {% endif %}
+              {% if user.is_active and user.is_staff %}
+                {% url 'django-admindocs-docroot' as docsroot %}
+                {% if docsroot %}
+                  <a href="{{ docsroot }}">Documentation</a> /
+                {% endif %}
+              {% endif %}
+              {% if user.has_usable_password %}
+                <a href="{% url 'admin:password_change' %}">Change password</a> /
+              {% endif %}
+              <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+                {% csrf_token %}
+                <button type="submit">Log out</button>
+              </form>
+            {% endblock %}
+          </div>
+        {% endif %}
+      {% endblock %}
+      {% block nav-global %}{% endblock %}
+    {% endif %}
+
+    {% block messages %}
+      {% if messages %}
+        <ul class="messagelist">
+          {% for msg in messages %}
+            <li class="{{ msg.tags }}">{{ msg|capfirst }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endblock messages %}
+
+    <!-- Content -->
+    <div id="content" class="{% block coltype %}colM{% endblock %} admin-standalone">
+      {% block pretitle %}{% endblock %}
+      {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+      {% block content_subtitle %}{% if subtitle %}<h2>{{ subtitle }}</h2>{% endif %}{% endblock %}
+      {% block content %}
+        {% block object-tools %}{% endblock %}
+        {{ content }}
+      {% endblock %}
+      {% block sidebar %}{% endblock %}
+      <br class="clear">
+    </div>
+
+    {% block footer %}<div id="footer"></div>{% endblock %}
+  </div>
+
+  {% block extrafoot %}{% endblock %}
+</body>
+</html>

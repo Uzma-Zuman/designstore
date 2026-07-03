@@ -1,0 +1,75 @@
+{% load static %}
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-col footer-brand-col">
+          <div class="footer-brand-logo">
+            <i class="ri-palette-line"></i>
+            <span>Design<span>Store</span></span>
+          </div>
+          <p>DesignStore is the premier marketplace for premium Figma UI kits, AI design resources, design systems, dashboard templates, landing page components and mobile UI assets trusted by thousands of designers, startups and businesses worldwide. Explore our curated collection of Figma templates, AI design tools and premium UI components to accelerate your creative workflow.</p>
+          <div class="footer-social">
+            <a href="https://twitter.com/designstore" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Twitter"><i class="ri-twitter-x-line"></i></a>
+            <a href="https://facebook.com/designstore" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook"><i class="ri-facebook-fill"></i></a>
+            <a href="https://linkedin.com/company/designstore" target="_blank" rel="noopener noreferrer" aria-label="Follow us on LinkedIn"><i class="ri-linkedin-fill"></i></a>
+            <a href="https://dribbble.com/designstore" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Dribbble"><i class="ri-dribbble-line"></i></a>
+            <a href="https://behance.net/designstore" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Behance"><i class="ri-behance-fill"></i></a>
+            <a href="https://github.com/designstore" target="_blank" rel="noopener noreferrer" aria-label="Follow us on GitHub"><i class="ri-github-fill"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'core:about' %}">About DesignStore</a></li>
+            <li><a href="{% url 'core:pricing' %}">Pricing & Plans</a></li>
+            <li><a href="{% url 'core:contact' %}">Contact Us</a></li>
+            <li><a href="{% url 'blog:blog_list' %}">Design Blog</a></li>
+            <li><a href="{% url 'core:categories' %}">All Categories</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'designs:design_list' %}">Explore Designs</a></li>
+            <li><a href="{% url 'designs:design_list' %}?q=figma">Figma UI Kits</a></li>
+            <li><a href="{% url 'designs:design_list' %}?q=ai">AI Design Resources</a></li>
+            <li><a href="{% url 'designs:design_list' %}?q=dashboard">Dashboard Templates</a></li>
+            <li><a href="{% url 'designs:design_list' %}?q=landing+page">Landing Pages</a></li>
+            <li><a href="{% url 'ai_generator:home' %}">AI Design Generator</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'core:pricing' %}#faq">FAQ</a></li>
+            <li><a href="{% url 'core:privacy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'core:terms' %}">Terms of Service</a></li>
+            <li><a href="{% url 'core:custom_design' %}">Custom Design</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-newsletter-col">
+          <h4>Newsletter</h4>
+          <p>Get the latest Figma UI kits, AI design resources and premium templates delivered to your inbox.</p>
+          <form class="footer-newsletter-form" action="{% url 'core:contact' %}" method="POST">{% csrf_token %}
+            <div class="footer-newsletter-group">
+              <input type="email" name="email" placeholder="Email Address" required aria-label="Email address">
+              <button type="submit">Subscribe</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-bottom-copy">&copy; 2026 DesignStore. All Rights Reserved. Premium Figma UI Kits & AI Design Resources Marketplace.</p>
+  </div>
+</footer>

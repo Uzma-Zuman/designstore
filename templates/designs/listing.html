@@ -1,0 +1,140 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Explore Designs | DesignStore{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="section container">
+
+    <div class="listing-hero">
+
+        <h1>Explore Designs</h1>
+
+        <p>Find premium UI kits, templates, and Figma resources</p>
+
+        <!-- SEARCH BAR -->
+        <div class="listing-search">
+
+            <input type="text" placeholder="Search designs, UI kits, dashboards...">
+
+            <button class="btn-primary">Search</button>
+
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters">
+
+            <button class="filter-btn active">All</button>
+            <button class="filter-btn">Free</button>
+            <button class="filter-btn">Premium</button>
+            <button class="filter-btn">SaaS</button>
+            <button class="filter-btn">Mobile UI</button>
+            <button class="filter-btn">Dashboards</button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= LISTING GRID ================= -->
+<section class="section container">
+
+    <div class="grid-3">
+
+        <!-- CARD 1 -->
+        <a href="/designs/1/" class="design-card">
+
+            <div class="preview"></div>
+
+            <span class="badge-premium">Premium</span>
+
+            <h3>SaaS Dashboard UI Kit</h3>
+
+            <p>Modern analytics dashboard</p>
+
+        </a>
+
+        <!-- CARD 2 -->
+        <a href="/designs/2/" class="design-card">
+
+            <div class="preview"></div>
+
+            <span class="badge-free">Free</span>
+
+            <h3>Mobile Banking UI</h3>
+
+            <p>Clean fintech mobile design</p>
+
+        </a>
+
+        <!-- CARD 3 -->
+        <a href="/designs/3/" class="design-card">
+
+            <div class="preview"></div>
+
+            <span class="badge-premium">Premium</span>
+
+            <h3>AI SaaS Landing Page</h3>
+
+            <p>High conversion landing UI</p>
+
+        </a>
+
+        <!-- CARD 4 -->
+        <a href="/designs/4/" class="design-card">
+
+            <div class="preview"></div>
+
+            <span class="badge-free">Free</span>
+
+            <h3>Admin Dashboard</h3>
+
+            <p>Simple admin panel UI</p>
+
+        </a>
+
+        <!-- CARD 5 -->
+        <a href="/designs/5/" class="design-card">
+
+            <div class="preview"></div>
+
+            <span class="badge-premium">Premium</span>
+
+            <h3>Crypto Trading UI</h3>
+
+            <p>Fintech exchange dashboard</p>
+
+        </a>
+
+        <!-- CARD 6 -->
+        <a href="/designs/6/" class="design-card">
+
+            <div class="preview"></div>
+
+            <span class="badge-free">Free</span>
+
+            <h3>Portfolio Website UI</h3>
+
+            <p>Personal portfolio template</p>
+
+        </a>
+
+    </div>
+
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta container">
+
+    <h2>Want Custom Design?</h2>
+
+    <p>We build premium UI designs for your startup or business</p>
+
+    <a href="/custom/" class="btn-primary">Hire Us</a>
+
+</section>
+
+{% endblock %}

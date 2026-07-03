@@ -1,0 +1,130 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Contact DesignStore — Figma UI Kit & AI Design Marketplace{% endblock %}
+{% block meta_description %}Get in touch with the DesignStore team. We're here to help with questions about Figma UI kits, AI design resources, partnerships, or custom design requests.{% endblock %}
+{% block meta_keywords %}contact designstore, design marketplace support, figma ui kit help, ai design resources inquiry{% endblock %}
+
+{% block og_title %}Contact DesignStore — Premium Figma & AI Design Marketplace{% endblock %}
+{% block og_description %}Reach out to the DesignStore team for support, partnerships, or custom design requests.{% endblock %}
+
+{% block twitter_title %}Contact DesignStore{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="page-hero">
+  <div class="container">
+    <span class="section-badge">Contact</span>
+    <h1>We'd Love to Hear from You</h1>
+    <p>Have a question, feedback, or a custom project in mind? Reach out — our team typically responds within 24 hours.</p>
+  </div>
+</section>
+
+<!-- ================= FORM + INFO ================= -->
+<section class="contact-section section">
+  <div class="container">
+    <div class="contact-grid">
+
+      <!-- LEFT: Contact Form -->
+      <div class="contact-form-wrap">
+        <h2>Send Us a Message</h2>
+        <form class="contact-form" method="POST" action="{% url 'core:contact' %}">
+          {% csrf_token %}
+          <div class="contact-form-row">
+            <div class="contact-form-group">
+              <label for="name">Your Name</label>
+              <input type="text" id="name" name="name" class="input" placeholder="John Doe" required>
+            </div>
+            <div class="contact-form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="input" placeholder="john@example.com" required>
+            </div>
+          </div>
+          <div class="contact-form-group">
+            <label for="subject">Subject</label>
+            <select id="subject" name="subject" class="input">
+              <option value="">Select a topic...</option>
+              <option value="general">General Inquiry</option>
+              <option value="support">Technical Support</option>
+              <option value="partnership">Partnership Opportunity</option>
+              <option value="custom">Custom Design Request</option>
+              <option value="feedback">Feedback & Suggestions</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="contact-form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" class="input contact-textarea" rows="6" placeholder="Tell us how we can help..." required></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-lg contact-submit">
+            <i class="ri-send-plane-line"></i>
+            Send Message
+          </button>
+        </form>
+      </div>
+
+      <!-- RIGHT: Contact Info -->
+      <div class="contact-info-wrap">
+        <h2>Contact Information</h2>
+        <p class="contact-info-sub">Choose the way that works best for you.</p>
+
+        <div class="contact-info-list">
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="ri-mail-line"></i></div>
+            <div>
+              <h4>Email</h4>
+              <a href="mailto:hello@designstore.com">hello@designstore.com</a>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="ri-message-3-line"></i></div>
+            <div>
+              <h4>Live Chat</h4>
+              <p>Available Mon–Fri, 9 AM – 6 PM EST</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="ri-map-pin-line"></i></div>
+            <div>
+              <h4>Location</h4>
+              <p>San Francisco, CA — Remote Team</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="ri-time-line"></i></div>
+            <div>
+              <h4>Response Time</h4>
+              <p>Typically within 24 hours (48 on weekends)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-social">
+          <h4>Follow Us</h4>
+          <div class="contact-social-links">
+            <a href="#" aria-label="Twitter"><i class="ri-twitter-x-line"></i></a>
+            <a href="#" aria-label="GitHub"><i class="ri-github-line"></i></a>
+            <a href="#" aria-label="Dribbble"><i class="ri-dribbble-line"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="ri-linkedin-line"></i></a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Need a Custom Design?</h2>
+    <p>Tell us about your project and we'll match you with a designer who can bring your vision to life.</p>
+    <div class="hero-buttons">
+      <a href="{% url 'core:custom_design' %}" class="btn-primary btn-lg">Request Custom Design</a>
+      <a href="{% url 'designs:design_list' %}" class="btn-secondary btn-lg">Browse Marketplace</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

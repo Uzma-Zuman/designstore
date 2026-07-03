@@ -1,0 +1,331 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load seo_tags %}
+
+{% block title %}{{ design.seo_title|default:design.title }} | DesignStore{% endblock %}
+{% block meta_description %}{{ design.seo_description|default:design.short_description|default:design.description|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ design.seo_keywords|default:'' }}{% endblock %}
+
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ design.title }} — Premium Figma UI Kit{% endblock %}
+{% block og_description %}{{ design.short_description|default:design.description|truncatewords:25 }}{% endblock %}
+{% block og_image %}{% if design.og_image %}{{ request.scheme }}://{{ request.get_host }}{{ design.og_image.url }}{% elif design.preview_image %}{{ request.scheme }}://{{ request.get_host }}{{ design.preview_image.url }}{% else %}{% static 'images/og-image.jpg' %}{% endif %}{% endblock %}
+
+{% block twitter_title %}{{ design.title }} | DesignStore{% endblock %}
+{% block twitter_description %}{{ design.short_description|default:design.description|truncatewords:25 }}{% endblock %}
+{% block twitter_image %}{% if design.og_image %}{{ request.scheme }}://{{ request.get_host }}{{ design.og_image.url }}{% elif design.preview_image %}{{ request.scheme }}://{{ request.get_host }}{{ design.preview_image.url }}{% else %}{% static 'images/og-image.jpg' %}{% endif %}{% endblock %}
+
+{% block canonical_url %}{{ design.canonical_url|default:request.build_absolute_uri }}{% endblock %}
+
+{% block json_ld %}
+{% json_ld_product design avg_rating review_count %}
+{% json_ld_faq faq_items %}
+{% endblock %}
+
+{% block breadcrumbs_section %}
+{% load seo_tags %}
+<section class="breadcrumb-section">
+  <div class="container">
+    {% breadcrumbs items=breadcrumbs %}
+    {% json_ld_breadcrumbs breadcrumbs %}
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="detail-hero">
+  <div class="container">
+
+    <div class="detail-grid">
+
+      <!-- LEFT: Info -->
+      <div class="detail-info-col">
+
+        {% if design.type == 'premium' %}
+          <span class="featured-tag premium"><i class="ri-crown-fill"></i> PREMIUM</span>
+        {% else %}
+          <span class="featured-tag"><i class="ri-gift-fill"></i> FREE</span>
+        {% endif %}
+
+        <h1>{{ design.title }}</h1>
+
+        <p>{{ design.description }}</p>
+
+    <div class="detail-meta">
+      <span><i class="ri-star-fill"></i> <strong>{{ avg_rating|floatformat:1 }}</strong> Rating ({{ review_count }})</span>
+      <span><i class="ri-download-2-line"></i> <strong>{{ design.downloads }}</strong> Downloads</span>
+      <span><i class="ri-folder-5-line"></i> {{ design.category.name }}</span>
+      <span><i class="ri-calendar-line"></i> {{ design.created_at|date:"M d, Y" }}</span>
+    </div>
+
+        <div class="detail-actions">
+          <a href="{% if design.figma_link %}{{ design.figma_link }}{% else %}#{% endif %}" class="btn-primary"><i class="ri-figma-fill"></i> View in Figma</a>
+          {% if design.type == 'free' %}
+            <a href="{% url 'designs:download_design' design.id %}" class="btn-secondary"><i class="ri-download-2-line"></i> Download Free</a>
+          {% elif design.price > 0 %}
+            <a href="{% url 'cart:cart_add' design.id %}" class="btn-premium"><i class="ri-shopping-cart-2-line"></i> Add to Cart — ${{ design.price }}</a>
+          {% else %}
+            <a href="{% url 'designs:download_design' design.id %}" class="btn-premium"><i class="ri-crown-fill"></i> Unlock Premium</a>
+          {% endif %}
+          <button class="btn-icon wishlist-btn{% if is_in_wishlist %} active{% endif %}" data-design-id="{{ design.id }}" data-url="{% url 'designs:wishlist_toggle' design.id %}" aria-label="{% if is_in_wishlist %}Remove from wishlist{% else %}Add to wishlist{% endif %}"><i class="ri-heart-{% if is_in_wishlist %}fill{% else %}line{% endif %}"></i></button>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Preview -->
+      <div class="detail-preview-col">
+
+        <div class="detail-main-preview">
+          {% if design.preview_image %}
+            <img src="{{ design.preview_image.url }}" alt="{{ design.title }}" loading="lazy" title="{{ design.title }}">
+          {% else %}
+            <i class="ri-image-2-fill"></i>
+          {% endif %}
+        </div>
+
+    {% if gallery_images %}
+      <div class="detail-thumbnails">
+        {% for img in gallery_images %}
+          <div class="detail-thumb{% if forloop.first %} active{% endif %}">
+            {% if img.image %}
+              <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:design.title }}" loading="lazy" title="{{ img.alt_text|default:design.title }}">
+            {% else %}
+              <i class="ri-image-2-fill"></i>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="detail-section">
+  <div class="container">
+
+    <h2>About This Design</h2>
+
+    <p>{{ design.description }}</p>
+
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="detail-section">
+  <div class="container">
+
+    <h2>What's Included</h2>
+
+    <div class="feature-grid">
+      {% for feature in features %}
+        <div class="feature-card">
+          <i class="ri-checkbox-circle-fill"></i>
+          {{ feature }}
+        </div>
+      {% empty %}
+        <p class="text-muted">No features listed.</p>
+      {% endfor %}
+    </div>
+
+    {% if whats_included %}
+      <h2 class="mt-2">Files Included</h2>
+      <div class="feature-grid">
+        {% for item in whats_included %}
+          <div class="feature-card">
+            <i class="ri-file-line"></i>
+            {{ item }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- ================= PREVIEW GALLERY ================= -->
+<section class="detail-section">
+  <div class="container">
+
+    <h2>Preview Gallery</h2>
+
+    <div class="preview-gallery">
+      {% for img in gallery_images %}
+        <div class="gallery-item">
+          {% if img.image %}
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:design.title }}" loading="lazy" title="{{ img.alt_text|default:design.title }}">
+          {% else %}
+            <i class="ri-image-2-fill"></i>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="gallery-item"><i class="ri-image-2-fill"></i></div>
+        <div class="gallery-item"><i class="ri-image-2-fill"></i></div>
+        <div class="gallery-item"><i class="ri-image-2-fill"></i></div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= REVIEWS ================= -->
+<section class="detail-section">
+  <div class="container">
+
+    <div class="reviews-header">
+      <h2>Reviews</h2>
+      {% if reviews %}
+        <div class="reviews-summary">
+          <h3>{{ avg_rating|floatformat:1 }}</h3>
+          <div>
+            <div class="reviews-summary-stars">
+              {% for i in rating_range %}
+                <i class="ri-star-fill"></i>
+              {% endfor %}
+              {% for i in rating_empty %}
+                <i class="ri-star-line"></i>
+              {% endfor %}
+            </div>
+            <p>Based on {{ review_count }} review{{ review_count|pluralize }}</p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% for review in reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-user">
+            <div class="review-avatar">{{ review.user.username|first|upper }}</div>
+            <div>
+              <h4>{{ review.user.get_full_name|default:review.user.username }}</h4>
+            </div>
+          </div>
+          <div class="review-stars">
+            {% for i in "12345"|make_list %}
+              {% if forloop.counter <= review.rating %}
+                <i class="ri-star-fill"></i>
+              {% else %}
+                <i class="ri-star-line"></i>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        <p>{{ review.text }}</p>
+        <div class="review-date">{{ review.created_at|date:"M d, Y" }}</div>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <i class="ri-chat-3-line"></i>
+        <h3>No reviews yet</h3>
+        <p>Be the first to review this design.</p>
+      </div>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+      <div class="review-form-wrap">
+        <h3>Write a Review</h3>
+        <form method="POST" action="{% url 'designs:add_review' design.id %}" class="review-form">
+          {% csrf_token %}
+          <div class="review-form-stars">
+            <span class="review-form-label">Your Rating</span>
+            <div class="star-rating">
+              <input type="radio" name="rating" id="star5" value="5"><label for="star5"><i class="ri-star-fill"></i></label>
+              <input type="radio" name="rating" id="star4" value="4"><label for="star4"><i class="ri-star-fill"></i></label>
+              <input type="radio" name="rating" id="star3" value="3"><label for="star3"><i class="ri-star-fill"></i></label>
+              <input type="radio" name="rating" id="star2" value="2"><label for="star2"><i class="ri-star-fill"></i></label>
+              <input type="radio" name="rating" id="star1" value="1"><label for="star1"><i class="ri-star-fill"></i></label>
+            </div>
+          </div>
+          <div class="review-form-field">
+            <label for="reviewText">Your Review</label>
+            <textarea id="reviewText" name="text" class="input contact-textarea" rows="4" placeholder="Share your thoughts about this design..." required></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Submit Review</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="review-login-prompt">
+        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" class="text-gold">Log in</a> to write a review.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="detail-section">
+  <div class="container">
+
+    <h2>Frequently Asked Questions</h2>
+
+    <div class="detail-faq-grid">
+      {% for item in faq_items %}
+        <div class="detail-faq-item">
+          <h4><i class="ri-question-line"></i> {{ item.q }}</h4>
+          <p>{{ item.a }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= RELATED ================= -->
+<section class="detail-section">
+  <div class="container">
+
+    <h2>Related Designs</h2>
+
+    {% if related %}
+      <div class="featured-grid">
+        {% for rel in related %}
+          <div class="featured-card">
+            <a href="{% url 'designs:design_detail' rel.id %}">
+              <div class="featured-preview">
+                {% if rel.preview_image %}
+                  <img src="{{ rel.preview_image.url }}" alt="{{ rel.title }}" loading="lazy" title="{{ rel.title }}">
+                {% else %}
+                  <div class="placeholder-preview">
+                    <i class="ri-image-2-fill"></i>
+                  </div>
+                {% endif %}
+                {% if rel.type == 'premium' %}
+                  <span class="featured-tag premium"><i class="ri-crown-fill"></i> PREMIUM</span>
+                {% else %}
+                  <span class="featured-tag">FREE</span>
+                {% endif %}
+              </div>
+              <div class="featured-info">
+                <h3 class="featured-title">{{ rel.title }}</h3>
+                <p class="featured-category">{{ rel.category.name }}</p>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No related designs found in this category.</p>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-wrapper">
+      <h2>Need Something Custom?</h2>
+      <p>We collaborate with you to create bespoke Figma designs tailored to your brand and product vision.</p>
+      <a href="{% url 'core:custom_design' %}" class="btn-primary">Request Custom Design <i class="ri-arrow-right-up-line"></i></a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

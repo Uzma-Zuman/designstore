@@ -1,0 +1,41 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Subscriptions{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Subscriptions</h1><p>Manage user subscriptions</p></div>
+  <div class="admin-header-right">
+    <a href="?status=active" class="btn-sm btn-ghost">Active</a>
+    <a href="?status=cancelled" class="btn-sm btn-ghost">Cancelled</a>
+    <a href="?status=expired" class="btn-sm btn-ghost">Expired</a>
+    <a href="{% url 'dashboard:subscription_list' %}" class="btn-sm btn-ghost">All</a>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>User</th><th>Plan</th><th>Status</th><th>Start</th><th>End</th><th>Auto-Renew</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in subscriptions %}
+        <tr>
+          <td><a href="{% url 'dashboard:user_detail' s.user.id %}">{{ s.user.username }}</a></td>
+          <td>{{ s.plan.name }}</td>
+          <td><span class="dash-badge {% if s.status == 'active' %}completed{% elif s.status == 'cancelled' %}cancelled{% else %}pending{% endif %}">{{ s.status|capfirst }}</span></td>
+          <td>{{ s.start_date|date:"M d, Y" }}</td>
+          <td>{{ s.end_date|date:"M d, Y" }}</td>
+          <td>{% if s.auto_renew %}<i class="ri-check-line" style="color:var(--success);"></i>{% else %}<i class="ri-close-line" style="color:var(--danger);"></i>{% endif %}</td>
+          <td>
+            <a href="{% url 'dashboard:subscription_detail' s.id %}" class="admin-btn-sm"><i class="ri-eye-line"></i></a>
+            {% if s.status == 'active' %}
+            <a href="{% url 'dashboard:subscription_cancel_admin' s.id %}" class="admin-btn-sm danger"><i class="ri-close-circle-line"></i></a>
+            {% endif %}
+            <a href="{% url 'dashboard:subscription_delete' s.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete this subscription?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;padding:60px;color:var(--text-dim);">No subscriptions found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Subscription #{{ subscription.id }}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Subscription #{{ subscription.id }}</h1><p>{{ subscription.user.username }} · {{ subscription.plan.name }}</p></div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:subscription_list' %}" class="btn-secondary btn-sm">Back</a>
+  </div>
+</div>
+<div class="admin-grid-2">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Details</h3></div>
+    <div class="admin-card-body">
+      <dl class="dash-dl">
+        <dt>User</dt><dd><a href="{% url 'dashboard:user_detail' subscription.user.id %}">{{ subscription.user.username }}</a></dd>
+        <dt>Plan</dt><dd>{{ subscription.plan.name }} (${{ subscription.plan.price }}/{{ subscription.plan.get_billing_period_display }})</dd>
+        <dt>Status</dt><dd><span class="dash-badge {% if subscription.status == 'active' %}completed{% elif subscription.status == 'cancelled' %}cancelled{% else %}pending{% endif %}">{{ subscription.status|capfirst }}</span></dd>
+        <dt>Start Date</dt><dd>{{ subscription.start_date|date:"M d, Y H:i" }}</dd>
+        <dt>End Date</dt><dd>{{ subscription.end_date|date:"M d, Y H:i" }}</dd>
+        <dt>Auto-Renew</dt><dd>{% if subscription.auto_renew %}Yes{% else %}No{% endif %}</dd>
+        {% if subscription.cancelled_at %}<dt>Cancelled At</dt><dd>{{ subscription.cancelled_at|date:"M d, Y H:i" }}</dd>{% endif %}
+        <dt>Created</dt><dd>{{ subscription.created_at|date:"M d, Y H:i" }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Recent Downloads</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>File</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for d in downloads %}
+          <tr>
+            <td><a href="{% url 'dashboard:design_edit' d.design.id %}">{{ d.design.title }}</a></td>
+            <td>{{ d.file_name|truncatechars:25 }}</td>
+            <td>{{ d.created_at|date:"M d, Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;padding:40px;color:var(--text-dim);">No downloads</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

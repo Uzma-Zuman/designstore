@@ -1,0 +1,32 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}{% if is_create %}New Category{% else %}Edit Category{% endif %}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>{% if is_create %}New Category{% else %}Edit Category{% endif %}</h1></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:category_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="dash-form-grid">
+        {% for field in form %}
+        <div class="dash-form-group {% if field.name in 'description,seo_description,seo_keywords' %}full{% endif %}">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<small style="color:var(--danger);">{{ field.errors.0 }}</small>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="dash-form-grid" style="grid-template-columns:repeat(2,1fr);margin-top:16px;padding-top:16px;border-top:1px solid var(--border-default);">
+        <div class="dash-form-group"><label>SEO Title</label><input type="text" name="seo_title" value="{{ category.seo_title|default:'' }}" style="width:100%;background:var(--bg-card);border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);padding:10px 14px;"></div>
+        <div class="dash-form-group"><label>Display Order</label><input type="number" name="display_order" value="{{ category.display_order|default:0 }}" style="width:100%;background:var(--bg-card);border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);padding:10px 14px;"></div>
+      </div>
+      <div class="form-actions" style="margin-top:24px;">
+        <button type="submit" class="btn-primary">{% if is_create %}Create Category{% else %}Save Changes{% endif %}</button>
+        <a href="{% url 'dashboard:category_list' %}" class="admin-btn-sm" style="padding:10px 20px;">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

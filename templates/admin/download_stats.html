@@ -1,0 +1,115 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Download Analytics{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Download Analytics</h1><p>Track download performance</p></div>
+</div>
+
+<div class="admin-stats-grid">
+  <div class="admin-stat-card"><div class="stat-value">{{ total_downloads }}</div><div class="stat-label">Total Downloads</div></div>
+  <div class="admin-stat-card"><div class="stat-value" style="color:var(--gold);">{{ premium_downloads }}</div><div class="stat-label">Premium Downloads</div></div>
+  <div class="admin-stat-card"><div class="stat-value" style="color:var(--success);">{{ free_downloads }}</div><div class="stat-label">Free Downloads</div></div>
+  <div class="admin-stat-card"><div class="stat-value">{{ unique_downloaders }}</div><div class="stat-label">Unique Downloaders</div></div>
+</div>
+
+<div class="admin-grid-2">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Downloads (Last 7 Days)</h3></div>
+    <div class="admin-card-body">
+      {% if downloads_by_date %}
+      <div class="chart-bars" data-chart='{{ downloads_by_date }}'></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Top Downloaded Designs</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>Downloads</th></tr></thead>
+        <tbody>
+          {% for d in top_downloaded %}
+          <tr>
+            <td>{{ d.design__title|truncatechars:40 }}</td>
+            <td><strong>{{ d.count }}</strong></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="2" style="text-align:center;padding:40px;color:var(--text-dim);">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="admin-grid-3">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>By Browser</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Browser</th><th>Downloads</th></tr></thead>
+        <tbody>
+          {% for b in browser_stats %}
+          <tr><td>{{ b.browser }}</td><td>{{ b.count }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" style="color:var(--text-dim);padding:20px;">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>By OS</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>OS</th><th>Downloads</th></tr></thead>
+        <tbody>
+          {% for o in os_stats %}
+          <tr><td>{{ o.os }}</td><td>{{ o.count }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" style="color:var(--text-dim);padding:20px;">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>By Device</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Device</th><th>Downloads</th></tr></thead>
+        <tbody>
+          {% for d in device_stats %}
+          <tr><td>{{ d.device|capfirst }}</td><td>{{ d.count }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" style="color:var(--text-dim);padding:20px;">No data</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_extra_js %}
+<script>
+(function() {
+  var chartEl = document.querySelector('.chart-bars');
+  if (!chartEl) return;
+  try {
+    var data = JSON.parse(chartEl.getAttribute('data-chart'));
+    var max = Math.max.apply(null, data.map(function(d) { return d.count; })) || 1;
+    var html = '<div class="bar-chart" style="display:flex;align-items:flex-end;gap:8px;height:180px;padding:20px 0;">';
+    data.forEach(function(d) {
+      var pct = (d.count / max * 100);
+      html += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">';
+      html += '<span style="font-size:11px;color:var(--text-dim);">' + d.count + '</span>';
+      html += '<div style="width:100%;background:var(--gold);border-radius:4px 4px 0 0;height:' + pct + '%;min-height:4px;"></div>';
+      html += '<span style="font-size:11px;color:var(--text-dim);">' + d.day + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+    chartEl.innerHTML = html;
+  } catch(e) {}
+})();
+</script>
+{% endblock %}

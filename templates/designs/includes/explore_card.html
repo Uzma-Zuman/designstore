@@ -1,0 +1,40 @@
+{% for design in designs %}
+<a href="{% url 'designs:design_detail' design.id %}" class="explore-card">
+  <div class="explore-card-image">
+    {% if design.preview_image %}
+    <img src="{{ design.preview_image.url }}" alt="{{ design.title }}" loading="lazy">
+    {% else %}
+    <div class="placeholder-preview {% if design.type == 'premium' %}gold{% else %}green{% endif %}">
+      <i class="ri-image-line"></i>
+    </div>
+    {% endif %}
+    <span class="explore-card-badge {% if design.type == 'premium' %}premium{% else %}free{% endif %}">{{ design.type|upper }}</span>
+    {% if design.category %}
+    <span class="explore-card-category">{{ design.category.name }}</span>
+    {% endif %}
+    <button class="explore-card-wishlist wishlist-btn" data-url="{% url 'designs:wishlist_toggle' design.id %}" aria-label="Add to wishlist"><i class="ri-heart-line"></i></button>
+  </div>
+  <div class="explore-card-body">
+    <h3>{{ design.title }}</h3>
+    <p>{{ design.description|truncatewords:14 }}</p>
+    <div class="explore-card-meta">
+      {% if design.rating_count %}
+      <span class="explore-card-rating"><i class="ri-star-fill"></i> {{ design.rating_avg|floatformat:1 }}</span>
+      {% endif %}
+      <span class="explore-card-downloads"><i class="ri-download-2-line"></i> {{ design.downloads }}</span>
+    </div>
+    <div class="explore-card-footer">
+      <span class="explore-card-price">
+        {% if design.type == 'free' %}Free{% elif design.price %}${{ design.price }}{% else %}Premium{% endif %}
+      </span>
+      <span class="explore-card-btn">
+        {% if design.type == 'free' %}
+        <i class="ri-download-2-line"></i> Download
+        {% else %}
+        <i class="ri-shopping-cart-2-line"></i> Add to Cart
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</a>
+{% endfor %}

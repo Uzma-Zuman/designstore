@@ -1,0 +1,21 @@
+<title>{% block title %}{{ title|default:"DesignStore | Premium Figma UI Kits & AI Design Resources" }}{% endblock %}</title>
+<meta name="description" content="{% block meta_description %}{{ description|default:"Premium marketplace for Figma UI kits and AI design resources. Download dashboards, landing pages, mobile UI kits, AI SaaS templates and more." }}{% endblock %}">
+{% if keywords %}<meta name="keywords" content="{{ keywords }}">{% endif %}
+<link rel="canonical" href="{% block canonical_url %}{{ canonical|default:request.build_absolute_uri }}{% endblock %}">
+<meta name="robots" content="{% block robots %}{{ robots_index|default:'index' }},{{ robots_follow|default:'follow' }}{% endblock %}">
+<meta name="author" content="DesignStore">
+<meta name="theme-color" id="themeColor" content="#050816">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta property="og:type" content="{% block og_type %}{{ og_type|default:'website' }}{% endblock %}">
+<meta property="og:title" content="{% block og_title %}{{ og_title|default:title }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}{{ og_description|default:description }}{% endblock %}">
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta property="og:site_name" content="DesignStore">
+<meta property="og:locale" content="en_US">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% block twitter_title %}{{ twitter_title|default:og_title }}{% endblock %}">
+<meta name="twitter:description" content="{% block twitter_description %}{{ twitter_description|default:og_description }}{% endblock %}">
+{% if twitter_image %}<meta name="twitter:image" content="{{ twitter_image }}">{% endif %}

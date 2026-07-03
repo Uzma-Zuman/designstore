@@ -1,0 +1,184 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Subscription Plans | DesignStore{% endblock %}
+
+{% block meta_description %}Choose the perfect plan for your design needs. Free, Premium and Pro plans with downloads, AI generation, commercial license and more.{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="section-badge">Pricing</span>
+    <h1>Choose Your <span class="gold-text">Plan</span></h1>
+    <p>Unlock premium designs, AI generation, and commercial licenses.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% if user_plan %}
+    <div class="current-plan-box">
+      <div class="current-plan-header">
+        <i class="ri-vip-crown-2-fill"></i>
+        <div>
+          <h3>{{ user_plan.plan.name }}</h3>
+          <p>{{ user_plan.get_status_display }}
+            {% if user_plan.end_date %} · Expires {{ user_plan.end_date|date:"M d, Y" }}{% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="current-plan-actions">
+        <a href="{% url 'subscription:dashboard' %}" class="btn-secondary btn-sm">Dashboard</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="pricing-cards-grid">
+      {% for plan in plans %}
+      <div class="pricing-card-item {% if plan.is_popular %}featured{% endif %} reveal">
+        {% if plan.is_popular %}<span class="pricing-featured-badge">Most Popular</span>{% endif %}
+        {% if plan.badge_text %}<span class="pricing-card-badge">{{ plan.badge_text }}</span>{% endif %}
+
+        <div class="pricing-card-price">
+          <span class="pricing-amount">${{ plan.price_monthly }}</span>
+          <span class="pricing-period">/ month</span>
+          {% if plan.price_yearly %}
+          <small class="text-muted">${{ plan.price_yearly }}/year</small>
+          {% endif %}
+        </div>
+
+        <h3 class="pricing-card-title">{{ plan.name }}</h3>
+        <p class="pricing-card-desc">{{ plan.description|truncatechars:120 }}</p>
+
+        <ul class="pricing-card-features">
+          <li><i class="ri-check-line"></i> {{ plan.has_unlimited_downloads|yesno:"Unlimited," }}{{ plan.max_downloads_per_month }} Downloads/month</li>
+          <li><i class="ri-check-line"></i> {{ plan.has_unlimited_ai|yesno:"Unlimited," }}{{ plan.max_ai_generations_per_day }} AI generations/day</li>
+          <li><i class="ri-{% if plan.can_download_premium_designs %}check{% else %}close{% endif %}-line"></i> Premium Designs Access</li>
+          <li><i class="ri-{% if plan.has_commercial_license %}check{% else %}close{% endif %}-line"></i> Commercial License</li>
+          <li><i class="ri-{% if plan.has_team_license %}check{% else %}close{% endif %}-line"></i> Team License</li>
+          <li><i class="ri-{% if plan.has_priority_support %}check{% else %}close{% endif %}-line"></i> Priority Support</li>
+        </ul>
+
+        <a href="{% url 'subscription:subscribe' plan.slug %}" class="btn-premium btn-lg w-full">
+          {% if user_plan and user_plan.plan.id == plan.id %}
+            Current Plan
+          {% elif user_plan %}
+            Upgrade to {{ plan.name }}
+          {% else %}
+            Subscribe — ${{ plan.price_monthly }}/mo
+          {% endif %}
+          <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <i class="ri-price-tag-3-line"></i>
+        <h3>No plans available</h3>
+        <p>Check back later for subscription plans.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pricing-table-section">
+  <div class="container">
+    <div class="section-center reveal">
+      <span class="section-badge">Compare</span>
+      <h2>Detailed Plan Comparison</h2>
+    </div>
+
+    <div class="pricing-table-wrap reveal">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            {% for plan in plans %}
+            <th class="col-{{ plan.slug }}">{{ plan.name }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Monthly Downloads</td>
+            {% for plan in plans %}<td>{{ plan.has_unlimited_downloads|yesno:"Unlimited," }}{{ plan.max_downloads_per_month }}</td>{% endfor %}
+          </tr>
+          <tr><td>AI Generations (daily)</td>
+            {% for plan in plans %}<td>{{ plan.has_unlimited_ai|yesno:"Unlimited," }}{{ plan.max_ai_generations_per_day }}</td>{% endfor %}
+          </tr>
+          <tr><td>AI Regenerations</td>
+            {% for plan in plans %}<td>{{ plan.max_ai_regenerations_per_design|default:"N/A" }}</td>{% endfor %}
+          </tr>
+          <tr><td>Premium Designs</td>
+            {% for plan in plans %}
+            <td>{% if plan.can_download_premium_designs %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>Figma Files</td>
+            {% for plan in plans %}
+            <td>{% if plan.allow_figma %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>SVG Export</td>
+            {% for plan in plans %}
+            <td>{% if plan.allow_svg %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>PSD Files</td>
+            {% for plan in plans %}
+            <td>{% if plan.allow_psd %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>Commercial License</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_commercial_license %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>Team License</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_team_license %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>Priority Support</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_priority_support %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>High Resolution</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_high_resolution %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>AI Design System</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_ai_design_system %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>HTML Export</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_html_export %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>Design Tokens Export</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_design_tokens_export %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          <tr><td>Component Library</td>
+            {% for plan in plans %}
+            <td>{% if plan.has_component_library %}<i class="ri-check-line yes"></i>{% else %}<i class="ri-close-line no"></i>{% endif %}</td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

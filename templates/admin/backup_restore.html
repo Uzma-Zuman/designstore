@@ -1,0 +1,20 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Restore Backup{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Restore Backup</h1><p>Warning: This will overwrite all current data</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:backup_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body" style="text-align:center;padding:60px;">
+    <i class="ri-alert-line" style="font-size:64px;color:var(--warning);display:block;margin-bottom:20px;"></i>
+    <h3>Restore "{{ backup.name }}"?</h3>
+    <p style="color:var(--text-muted);margin:16px 0;">This action is irreversible. All current data will be replaced with the backup data.</p>
+    <p style="color:var(--text-dim);font-size:13px;">Created: {{ backup.created_at|date:"F d, Y H:i" }} | Size: {{ backup.size|default:"Unknown" }}</p>
+    <form method="post" style="margin-top:24px;">
+      {% csrf_token %}
+      <button type="submit" class="btn-primary" style="background:var(--danger);" onclick="return confirm('ARE YOU SURE? This will overwrite ALL current data.')"><i class="ri-refresh-line"></i> Restore Database</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

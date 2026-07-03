@@ -1,0 +1,70 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+test_dashboard_authenticated (accounts.tests.AuthViewsTest.test_dashboard_authenticated) ... ok
+test_dashboard_requires_login (accounts.tests.AuthViewsTest.test_dashboard_requires_login) ... ok
+test_login_failure (accounts.tests.AuthViewsTest.test_login_failure) ... ok
+test_login_page (accounts.tests.AuthViewsTest.test_login_page) ... ok
+test_login_success (accounts.tests.AuthViewsTest.test_login_success) ... ok
+test_logout (accounts.tests.AuthViewsTest.test_logout) ... ok
+test_mark_all_read (accounts.tests.AuthViewsTest.test_mark_all_read) ... ok
+test_mark_notification_read (accounts.tests.AuthViewsTest.test_mark_notification_read) ... ok
+test_notification_data (accounts.tests.AuthViewsTest.test_notification_data) ... ok
+test_notification_list_authenticated (accounts.tests.AuthViewsTest.test_notification_list_authenticated) ... ok
+test_notification_list_requires_login (accounts.tests.AuthViewsTest.test_notification_list_requires_login) ... ok
+test_profile_update_requires_login (accounts.tests.AuthViewsTest.test_profile_update_requires_login) ... ok
+test_register_page (accounts.tests.AuthViewsTest.test_register_page) ... ok
+test_register_success (accounts.tests.AuthViewsTest.test_register_success) ... ok
+test_password_reset_page (accounts.tests.PasswordResetTest.test_password_reset_page) ... ok
+test_password_reset_submit (accounts.tests.PasswordResetTest.test_password_reset_submit) ... ok
+test_profile_created_on_user_creation (accounts.tests.ProfileModelTest.test_profile_created_on_user_creation) ... ok
+test_profile_defaults (accounts.tests.ProfileModelTest.test_profile_defaults) ... ok
+test_profile_str (accounts.tests.ProfileModelTest.test_profile_str) ... ok
+test_category_get_absolute_url (designs.tests.DesignModelTest.test_category_get_absolute_url) ... ok
+test_category_str (designs.tests.DesignModelTest.test_category_str) ... ok
+test_design_defaults (designs.tests.DesignModelTest.test_design_defaults) ... ok
+test_design_str (designs.tests.DesignModelTest.test_design_str) ... ok
+test_get_absolute_url (designs.tests.DesignModelTest.test_get_absolute_url) ... ok
+test_add_review (designs.tests.DesignViewsTest.test_add_review) ... ok
+test_add_review_invalid_rating (designs.tests.DesignViewsTest.test_add_review_invalid_rating) ... ok
+test_category_detail (designs.tests.DesignViewsTest.test_category_detail) ... ok
+test_design_detail (designs.tests.DesignViewsTest.test_design_detail) ... ok
+test_design_detail_404 (designs.tests.DesignViewsTest.test_design_detail_404) ... ok
+test_design_list (designs.tests.DesignViewsTest.test_design_list) ... ok
+test_download_free (designs.tests.DesignViewsTest.test_download_free) ... ok
+test_download_requires_login (designs.tests.DesignViewsTest.test_download_requires_login) ... ok
+test_live_search (designs.tests.DesignViewsTest.test_live_search) ... ok
+test_search_empty (designs.tests.DesignViewsTest.test_search_empty) ... ok
+test_search_page (designs.tests.DesignViewsTest.test_search_page) ... ok
+test_wishlist_requires_login (designs.tests.DesignViewsTest.test_wishlist_requires_login) ... ok
+test_wishlist_toggle_add (designs.tests.DesignViewsTest.test_wishlist_toggle_add) ... ok
+test_wishlist_toggle_remove (designs.tests.DesignViewsTest.test_wishlist_toggle_remove) ... ok
+test_cart_add (checkout.tests.CheckoutTest.test_cart_add) ... ok
+test_cart_add_then_view (checkout.tests.CheckoutTest.test_cart_add_then_view) ... ok
+test_cart_remove (checkout.tests.CheckoutTest.test_cart_remove) ... ok
+test_cart_view_empty (checkout.tests.CheckoutTest.test_cart_view_empty) ... ok
+test_checkout_requires_cart (checkout.tests.CheckoutTest.test_checkout_requires_cart) ... ok
+test_checkout_requires_login (checkout.tests.CheckoutTest.test_checkout_requires_login) ... ok
+test_checkout_with_cart (checkout.tests.CheckoutTest.test_checkout_with_cart) ... ok
+test_order_success (checkout.tests.CheckoutTest.test_order_success) ... ok
+test_order_success_wrong_user (checkout.tests.CheckoutTest.test_order_success_wrong_user) ... ok
+test_process_checkout (checkout.tests.CheckoutTest.test_process_checkout) ... ok
+test_add_comment (blog.tests.BlogTest.test_add_comment) ... ok
+test_add_comment_requires_login (blog.tests.BlogTest.test_add_comment_requires_login) ... ok
+test_blog_category_filter (blog.tests.BlogTest.test_blog_category_filter) ... ok
+test_blog_detail (blog.tests.BlogTest.test_blog_detail) ... ok
+test_blog_detail_404_draft (blog.tests.BlogTest.test_blog_detail_404_draft) ... ok
+test_blog_list (blog.tests.BlogTest.test_blog_list) ... ok
+test_get_absolute_url (blog.tests.BlogTest.test_get_absolute_url) ... ok
+test_model_str (blog.tests.BlogTest.test_model_str) ... ok
+test_about (core.tests.CoreViewsTest.test_about) ... ok
+test_contact (core.tests.CoreViewsTest.test_contact) ... ok
+test_custom_design (core.tests.CoreViewsTest.test_custom_design) ... ok
+test_home (core.tests.CoreViewsTest.test_home) ... ok
+test_pricing (core.tests.CoreViewsTest.test_pricing) ... ok
+test_robots (core.tests.CoreViewsTest.test_robots) ... ok
+test_sitemap (core.tests.CoreViewsTest.test_sitemap) ... ok
+
+----------------------------------------------------------------------
+Ran 63 tests in 114.774s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

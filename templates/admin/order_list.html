@@ -1,0 +1,44 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Orders{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Orders</h1><p>View and manage all orders — {{ orders.count }} total</p></div>
+  <div class="admin-header-right">
+    <form method="get" style="display:flex;gap:8px;">
+      <div class="admin-search-bar"><i class="ri-search-line"></i><input type="text" name="q" placeholder="Search orders..." value="{{ request.GET.q }}"></div>
+    </form>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      {% for key, label in status_counts.items %}
+      <a href="{% url 'dashboard:order_list' %}{% if key != 'all' %}?status={{ key }}{% endif %}" class="admin-btn-sm {% if request.GET.status == key or key == 'all' and not request.GET.status %}active{% endif %}">
+        {{ key|title }} ({{ label }})
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.id }}</strong></td>
+          <td>{{ order.user.username }}</td>
+          <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{% for item in order.items.all %}{{ item.design.title }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+          <td>${{ order.subtotal }}</td>
+          <td>{% if order.discount %}-${{ order.discount }}{% else %}—{% endif %}</td>
+          <td><strong>${{ order.total }}</strong></td>
+          <td><span class="dash-badge {{ order.status }}">{{ order.status }}</span></td>
+          <td>{{ order.payment_method|default:"—" }}</td>
+          <td>{{ order.created_at|date:"M d, Y" }}</td>
+          <td><a href="{% url 'dashboard:order_detail' order.id %}" class="admin-btn-sm"><i class="ri-eye-line"></i> View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" style="text-align:center;padding:60px;color:var(--text-dim);">No orders found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

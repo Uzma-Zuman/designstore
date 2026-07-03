@@ -1,0 +1,68 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}{{ view_user.username }}'s Profile{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div>
+    <h1>{{ view_user.username }}</h1>
+    <p>{{ view_user.email|default:"No email" }} · Joined {{ view_user.date_joined|date:"F d, Y" }}</p>
+  </div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:user_edit' view_user.id %}" class="btn-primary btn-sm"><i class="ri-edit-line"></i> Edit</a>
+    <a href="{% url 'dashboard:user_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Downloads ({{ downloads|length }})</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for d in downloads %}<tr><td>{{ d.design.title }}</td><td>{{ d.downloaded_at|date:"M d, Y" }}</td></tr>{% empty %}
+          <tr><td colspan="2" style="text-align:center;padding:30px;color:var(--text-dim);">No downloads</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Orders ({{ orders|length }})</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>#</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for o in orders %}<tr><td>#{{ o.id }}</td><td>${{ o.total }}</td><td><span class="dash-badge {{ o.status }}">{{ o.status }}</span></td><td>{{ o.created_at|date:"M d" }}</td></tr>{% empty %}
+          <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-dim);">No orders</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Wishlist ({{ wishlist|length }})</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>Added</th></tr></thead>
+        <tbody>
+          {% for w in wishlist %}<tr><td>{{ w.design.title }}</td><td>{{ w.added_at|date:"M d" }}</td></tr>{% empty %}
+          <tr><td colspan="2" style="text-align:center;padding:30px;color:var(--text-dim);">No wishlist items</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Reviews ({{ reviews|length }})</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Design</th><th>Rating</th><th>Approved</th></tr></thead>
+        <tbody>
+          {% for r in reviews %}<tr><td>{{ r.design.title }}</td><td>{{ r.rating }}/5</td><td><span class="dash-badge {% if r.is_approved %}completed{% else %}pending{% endif %}">{{ r.is_approved|yesno:"Yes,No" }}</span></td></tr>{% empty %}
+          <tr><td colspan="3" style="text-align:center;padding:30px;color:var(--text-dim);">No reviews</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

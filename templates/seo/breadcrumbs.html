@@ -1,0 +1,18 @@
+<nav aria-label="Breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-list" itemscope itemtype="https://schema.org/BreadcrumbList">
+    {% for crumb in breadcrumbs %}
+    <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      {% if crumb.url and not forloop.last %}
+        <a href="{{ crumb.url }}" itemprop="item">
+          <span itemprop="name">{{ crumb.title }}</span>
+        </a>
+        <meta itemprop="position" content="{{ forloop.counter }}">
+        <i class="ri-arrow-right-s-line breadcrumb-sep"></i>
+      {% else %}
+        <span itemprop="name" aria-current="page">{{ crumb.title }}</span>
+        <meta itemprop="position" content="{{ forloop.counter }}">
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>

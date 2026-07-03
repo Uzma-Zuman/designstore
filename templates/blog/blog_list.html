@@ -1,0 +1,102 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Blog — Design Tips, AI Trends & Figma Tutorials | DesignStore{% endblock %}
+{% block meta_description %}Discover expert design tips, Figma UI kit tutorials, AI design trends, dashboard inspirations and premium resource guides on the DesignStore Blog.{% endblock %}
+{% block meta_keywords %}figma design blog, ai design blog, ui design tips, figma tutorials, dashboard design inspiration, design resources blog{% endblock %}
+
+{% block og_title %}DesignStore Blog — Design Tips, AI Trends & Tutorials{% endblock %}
+{% block og_description %}Expert design insights, Figma tutorials, AI design trends, and premium resource guides for modern designers and developers.{% endblock %}
+
+{% block twitter_title %}DesignStore Blog — Design Tips & AI Trends{% endblock %}
+
+{% block json_ld %}
+{{ block.super }}
+{% load seo_tags %}
+{% json_ld_collection_page items=collection_items name="DesignStore Blog" description="Design insights, tutorials, and industry updates for Figma and AI designers." %}
+{% endblock %}
+
+{% block breadcrumbs_section %}
+{% load seo_tags %}
+<section class="breadcrumb-section">
+  <div class="container">
+    {% breadcrumbs items=breadcrumbs %}
+    {% json_ld_breadcrumbs breadcrumbs %}
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Our Blog</h1>
+    <p>Design insights, tutorials, and industry updates</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% if categories %}
+      <div class="blog-categories">
+        <a href="{% url 'blog:blog_list' %}" class="tag-pill{% if not current_category %} active{% endif %}">All</a>
+        {% for cat in categories %}
+          <a href="{% url 'blog:blog_list' %}?category={{ cat.slug }}" class="tag-pill{% if current_category == cat.slug %} active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="blog-grid">
+      {% for blog in blogs %}
+        <a href="{% url 'blog:blog_detail' blog.slug %}" class="blog-card">
+          <div class="blog-card-image">
+            {% if blog.featured_image %}
+              <img src="{{ blog.featured_image.url }}" alt="{{ blog.title }}" loading="lazy" title="{{ blog.title }}">
+            {% else %}
+              <i class="ri-article-line"></i>
+            {% endif %}
+          </div>
+          <div class="blog-card-body">
+            {% if blog.category %}
+              <span class="blog-card-cat">{{ blog.category.name }}</span>
+            {% endif %}
+            <h3>{{ blog.title }}</h3>
+            <p>{{ blog.excerpt|default:blog.content|truncatewords:25 }}</p>
+            <div class="blog-card-meta">
+              <span><i class="ri-user-line"></i> {{ blog.author.get_full_name|default:blog.author.username }}</span>
+              <span><i class="ri-calendar-line"></i> {{ blog.published_at|date:"M d, Y" }}</span>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <div class="blog-empty">
+          <i class="ri-article-line"></i>
+          <h3>No posts yet</h3>
+          <p>Check back soon for new content</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if blogs.has_other_pages %}
+      <div class="pagination">
+        {% if blogs.has_previous %}
+          <a href="?page={{ blogs.previous_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}" class="btn-secondary btn-sm"><i class="ri-arrow-left-line"></i> Previous</a>
+        {% endif %}
+        <span class="page-info">Page {{ blogs.number }} of {{ blogs.paginator.num_pages }}</span>
+        {% if blogs.has_next %}
+          <a href="?page={{ blogs.next_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}" class="btn-secondary btn-sm">Next <i class="ri-arrow-right-line"></i></a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

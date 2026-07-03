@@ -1,0 +1,143 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load seo_tags %}
+
+{% block title %}{{ blog.seo_title|default:blog.title }} | DesignStore Blog{% endblock %}
+{% block meta_description %}{{ blog.seo_description|default:blog.excerpt|default:blog.content|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ blog.seo_keywords|default:blog.tags }}{% endblock %}
+
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ blog.title }} | DesignStore Blog{% endblock %}
+{% block og_description %}{{ blog.excerpt|default:blog.content|truncatewords:25 }}{% endblock %}
+{% block og_image %}{% if blog.og_image %}{{ request.scheme }}://{{ request.get_host }}{{ blog.og_image.url }}{% elif blog.featured_image %}{{ request.scheme }}://{{ request.get_host }}{{ blog.featured_image.url }}{% else %}{% static 'images/og-image.jpg' %}{% endif %}{% endblock %}
+
+{% block twitter_title %}{{ blog.title }} | DesignStore{% endblock %}
+{% block twitter_description %}{{ blog.excerpt|default:blog.content|truncatewords:25 }}{% endblock %}
+{% block twitter_image %}{% if blog.og_image %}{{ request.scheme }}://{{ request.get_host }}{{ blog.og_image.url }}{% elif blog.featured_image %}{{ request.scheme }}://{{ request.get_host }}{{ blog.featured_image.url }}{% else %}{% static 'images/og-image.jpg' %}{% endif %}{% endblock %}
+
+{% block canonical_url %}{{ blog.canonical_url|default:request.build_absolute_uri }}{% endblock %}
+
+{% block json_ld %}
+{% json_ld_article blog %}
+{% endblock %}
+
+{% block breadcrumbs_section %}
+{% load seo_tags %}
+<section class="breadcrumb-section">
+  <div class="container">
+    {% breadcrumbs items=breadcrumbs %}
+    {% json_ld_breadcrumbs breadcrumbs %}
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<article class="blog-article">
+  <div class="container">
+
+    <div class="blog-article-header">
+      {% if blog.category %}
+        <span class="blog-card-cat">{{ blog.category.name }}</span>
+      {% endif %}
+      <h1>{{ blog.title }}</h1>
+      <div class="blog-card-meta">
+        <span><i class="ri-user-line"></i> {{ blog.author.get_full_name|default:blog.author.username }}</span>
+        <span><i class="ri-calendar-line"></i> {{ blog.published_at|date:"F d, Y" }}</span>
+            {% if blog.tags.all %}
+              <span><i class="ri-price-tag-3-line"></i> {{ blog.tags.all|join:", " }}</span>
+            {% endif %}
+      </div>
+    </div>
+
+    {% if blog.featured_image %}
+      <div class="blog-article-image">
+        <img src="{{ blog.featured_image.url }}" alt="{{ blog.title }}" loading="lazy" title="{{ blog.title }}">
+      </div>
+    {% endif %}
+
+    <div class="blog-article-content">
+      {{ blog.content|linebreaks }}
+    </div>
+
+  </div>
+</article>
+
+<!-- ================= COMMENTS ================= -->
+<section class="section">
+  <div class="container">
+
+    <h2>Comments ({{ comments|length }})</h2>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="comments-list">
+      {% for comment in comments %}
+        <div class="comment-card">
+          <div class="comment-avatar">{{ comment.user.username|first|upper }}</div>
+          <div class="comment-body">
+            <div class="comment-header">
+              <strong>{{ comment.user.get_full_name|default:comment.user.username }}</strong>
+              <span class="text-muted">{{ comment.created_at|timesince }} ago</span>
+            </div>
+            <p>{{ comment.text }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted">No comments yet. Be the first to comment!</p>
+      {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+      <form class="comment-form" method="post" action="{% url 'blog:add_comment' blog.slug %}">
+        {% csrf_token %}
+        <h3>Leave a Comment</h3>
+        <textarea name="text" class="input contact-textarea" placeholder="Share your thoughts..." required></textarea>
+        <button type="submit" class="btn-primary"><i class="ri-send-plane-2-line"></i> Post Comment</button>
+      </form>
+    {% else %}
+      <div class="comment-login-prompt">
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-secondary">Log in to leave a comment</a>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- ================= RECENT POSTS ================= -->
+{% if recent_posts %}
+  <section class="section">
+    <div class="container">
+
+      <h2>Recent Posts</h2>
+
+      <div class="blog-grid">
+        {% for post in recent_posts %}
+          <a href="{% url 'blog:blog_detail' post.slug %}" class="blog-card">
+            <div class="blog-card-image">
+              {% if post.featured_image %}
+                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" loading="lazy" title="{{ post.title }}">
+              {% else %}
+                <i class="ri-article-line"></i>
+              {% endif %}
+            </div>
+            <div class="blog-card-body">
+              <h3>{{ post.title }}</h3>
+              <p>{{ post.excerpt|default:post.content|truncatewords:20 }}</p>
+              <div class="blog-card-meta">
+                <span>{{ post.published_at|date:"M d, Y" }}</span>
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+    </div>
+  </section>
+{% endif %}
+
+{% endblock %}

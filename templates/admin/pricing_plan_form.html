@@ -1,0 +1,26 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}{% if is_create %}New Plan{% else %}Edit Plan{% endif %}{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>{% if is_create %}New Pricing Plan{% else %}Edit Pricing Plan{% endif %}</h1></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:pricing_plan_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="dash-form-grid">
+        {% for field in form %}
+        <div class="dash-form-group {% if field.name == 'features' %}full{% endif %}">
+          <label>{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions" style="margin-top:24px;">
+        <button type="submit" class="btn-primary">{% if is_create %}Create Plan{% else %}Save Changes{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Roles & Permissions{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Roles & Permissions</h1><p>Manage user roles and access control</p></div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:role_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> New Role</a>
+    <a href="{% url 'dashboard:permission_list' %}" class="admin-btn-sm"><i class="ri-lock-line"></i> Permissions</a>
+  </div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Permissions</th><th>System</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for r in roles %}
+        <tr>
+          <td><strong>{{ r.name }}</strong></td>
+          <td>{{ r.permissions.count }}</td>
+          <td><span class="dash-badge {% if r.is_system %}completed{% endif %}">{{ r.is_system|yesno:"Yes,No" }}</span></td>
+          <td>
+            <a href="{% url 'dashboard:role_edit' r.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i></a>
+            {% if not r.is_system %}<a href="{% url 'dashboard:role_delete' r.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete role?')"><i class="ri-delete-bin-line"></i></a>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;padding:60px;color:var(--text-dim);">No roles yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

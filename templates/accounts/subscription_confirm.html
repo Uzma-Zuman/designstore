@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Confirm Subscription | DesignStore{% endblock %}
+
+{% block content %}
+<section class="section section--confirm">
+  <div class="container container--narrow">
+    <div class="confirm-card">
+      <div class="confirm-icon"><i class="ri-vip-crown-2-fill"></i></div>
+      <h1>Confirm Subscription</h1>
+      <div class="confirm-plan-detail">
+        <h3>{{ plan.name }}</h3>
+        <div class="confirm-price">${{ plan.price }} / {{ plan.get_plan_type_display }}</div>
+        <ul>
+          {% for feature in plan.features %}
+          <li><i class="ri-check-line"></i> {{ feature }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <form method="post" class="confirm-form">
+        {% csrf_token %}
+        <label class="checkbox-label">
+          <input type="checkbox" name="auto_renew" checked>
+          <span>Auto-renew subscription</span>
+        </label>
+        <div class="confirm-actions">
+          <a href="{% url 'accounts:subscription_plans' %}" class="btn-secondary">Back</a>
+          <button type="submit" class="btn-primary">Subscribe Now — ${{ plan.price }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Shared Design | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="section" style="padding-top:140px;">
+  <div class="container">
+
+    <div class="ai-dd-header">
+      <div>
+        <div class="hero-badge"><i class="ri-share-line"></i> Shared Design</div>
+        <h1 class="ai-dd-title">{{ design.prompt|truncatechars:60 }}</h1>
+        <p class="ai-dd-meta">
+          Created by {{ design.user.username }} •
+          {{ design.created_at|date:"M d, Y" }} •
+          Version {{ design.version }}
+        </p>
+      </div>
+      <div class="ai-dd-actions">
+        {% if allow_download %}
+        <button class="btn-primary btn-sm"><i class="ri-download-2-line"></i> Download</button>
+        {% endif %}
+        {% if user.is_authenticated and allow_fork %}
+        <a href="{% url 'ai_generator:home' %}" class="btn-secondary btn-sm"><i class="ri-fork-line"></i> Fork</a>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <a href="{% url 'ai_generator:home' %}" class="btn-premium btn-sm"><i class="ri-ai-generate"></i> Create Your Own</a>
+        {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn-premium btn-sm"><i class="ri-ai-generate"></i> Start Creating</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ai-dd-grid" style="grid-template-columns:1fr;">
+      <div class="ai-dd-preview" style="min-height:500px;">
+        <i class="ri-ai-generate ai-dd-preview-icon"></i>
+        <h3>{{ design.prompt|truncatechars:50 }}</h3>
+        <p class="ai-dd-preview-hint">Design preview will be available when fully generated.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:32px;padding:24px;background:var(--glass-bg);border-radius:var(--radius-md);border:1px solid var(--glass-border);">
+      <p style="font-size:14px;">
+        <i class="ri-eye-line"></i> Shared via DesignStudio AI Generator —
+        <a href="{% url 'ai_generator:home' %}" style="color:var(--gold);">Create your own designs</a>
+      </p>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+  <div class="auth-container">
+    <div class="auth-card auth-card-lg">
+      <div class="auth-header">
+        <h1>Edit Profile</h1>
+        <p>Update your personal information and public profile</p>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" class="auth-form">
+        {% csrf_token %}
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        {{ form.non_field_errors }}
+
+        <div class="auth-profile-avatar">
+          {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="User Avatar" class="auth-avatar-img" loading="lazy">
+          {% else %}
+            <div class="auth-avatar-placeholder">
+              <i class="ri-user-line"></i>
+            </div>
+          {% endif %}
+          <div class="auth-avatar-upload">
+            <label for="{{ form.avatar.id_for_label }}" class="btn-secondary btn-sm">Change Photo</label>
+            {{ form.avatar }}
+          </div>
+        </div>
+
+        <div class="auth-form-row">
+          <div class="auth-field">
+            <label for="{{ form.first_name.id_for_label }}">First Name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="auth-field">
+            <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="{{ form.email.id_for_label }}">Email Address</label>
+          {{ form.email }}
+        </div>
+
+        <div class="auth-field">
+          <label for="{{ form.bio.id_for_label }}">Bio</label>
+          {{ form.bio }}
+        </div>
+
+        <div class="auth-field-divider"></div>
+        <h3 class="auth-field-heading">Social Links</h3>
+
+        <div class="auth-field">
+          <label for="{{ form.website.id_for_label }}">Website</label>
+          {{ form.website }}
+        </div>
+
+        <div class="auth-form-row">
+          <div class="auth-field">
+            <label for="{{ form.twitter.id_for_label }}">Twitter</label>
+            {{ form.twitter }}
+          </div>
+          <div class="auth-field">
+            <label for="{{ form.dribbble.id_for_label }}">Dribbble</label>
+            {{ form.dribbble }}
+          </div>
+        </div>
+
+        <div class="auth-form-actions">
+          <a href="{% url 'accounts:dashboard' %}" class="btn-secondary">Cancel</a>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

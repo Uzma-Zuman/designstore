@@ -1,0 +1,69 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Navigation Manager{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Navigation Manager</h1><p>Manage navigation menu links</p></div>
+</div>
+
+<div class="admin-content-grid">
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Current Navigation</h3></div>
+    <div class="admin-card-body no-pad">
+      <table class="dash-table">
+        <thead><tr><th>Label</th><th>URL</th><th>Icon</th><th>Parent</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for link in links %}
+          <tr>
+            <td><strong>{{ link.label }}</strong></td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;">{{ link.url }}</td>
+            <td>{% if link.icon %}<i class="{{ link.icon }}"></i>{% else %}—{% endif %}</td>
+            <td>{{ link.parent.label|default:"—" }}</td>
+            <td>{{ link.order }}</td>
+            <td><span class="dash-badge {% if link.is_active %}completed{% else %}cancelled{% endif %}">{% if link.is_active %}active{% else %}inactive{% endif %}</span></td>
+            <td>
+              <form method="post" action="{% url 'dashboard:navigation_delete' link.id %}" style="display:inline;" onsubmit="return confirm('Delete link?')">{% csrf_token %}
+                <button type="submit" class="admin-btn-sm danger"><i class="ri-delete-bin-line"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% for child in link.children.all %}
+          <tr style="opacity:0.8;">
+            <td style="padding-left:40px;">↳ {{ child.label }}</td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;">{{ child.url }}</td>
+            <td>{% if child.icon %}<i class="{{ child.icon }}"></i>{% else %}—{% endif %}</td>
+            <td>{{ link.label }}</td>
+            <td>{{ child.order }}</td>
+            <td><span class="dash-badge {% if child.is_active %}completed{% else %}cancelled{% endif %}">{% if child.is_active %}active{% else %}inactive{% endif %}</span></td>
+            <td>
+              <form method="post" action="{% url 'dashboard:navigation_delete' child.id %}" style="display:inline;" onsubmit="return confirm('Delete link?')">{% csrf_token %}
+                <button type="submit" class="admin-btn-sm danger"><i class="ri-delete-bin-line"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% empty %}
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-dim);">No navigation links</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card-header"><h3>Add Link</h3></div>
+    <div class="admin-card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="dash-form-grid">
+          {% for field in form %}
+          <div class="dash-form-group full">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-actions" style="margin-top:16px;"><button type="submit" class="btn-primary btn-sm"><i class="ri-add-line"></i> Add Link</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

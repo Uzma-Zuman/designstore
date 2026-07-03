@@ -1,0 +1,17 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+test_about (core.tests.CoreViewsTest.test_about) ... ok
+test_contact (core.tests.CoreViewsTest.test_contact) ... ok
+test_custom_design (core.tests.CoreViewsTest.test_custom_design) ... ok
+test_error_404 (core.tests.CoreViewsTest.test_error_404) ... ok
+test_home (core.tests.CoreViewsTest.test_home) ... ok
+test_pricing (core.tests.CoreViewsTest.test_pricing) ... ok
+test_privacy (core.tests.CoreViewsTest.test_privacy) ... ok
+test_robots (core.tests.CoreViewsTest.test_robots) ... ok
+test_sitemap (core.tests.CoreViewsTest.test_sitemap) ... ok
+test_terms (core.tests.CoreViewsTest.test_terms) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.167s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

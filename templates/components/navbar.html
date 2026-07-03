@@ -1,0 +1,129 @@
+{% load static %}
+{% load design_tags %}
+{% get_nav_categories as nav_cats %}
+
+<nav id="navbar" class="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="{% url 'core:home' %}" class="nav-logo">Design<span>Store</span></a>
+
+    <div class="nav-links">
+      <a href="{% url 'core:home' %}">Home</a>
+      <a href="{% url 'designs:design_list' %}">Explore</a>
+
+      {% for item in nav_cats %}
+      <div class="nav-dropdown">
+        <a href="{{ item.category.get_absolute_url }}" class="nav-dropdown-trigger highlight">
+          {{ item.category.name }}
+          <i class="ri-arrow-down-s-line"></i>
+        </a>
+        <div class="nav-dropdown-menu">
+          <div class="nav-dropdown-header">
+            <a href="{{ item.category.get_absolute_url }}" class="nav-dropdown-title">
+              All {{ item.category.name }} Designs <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+          <div class="nav-dropdown-grid">
+            {% for sub in item.subcategories %}
+            <a href="{% url 'designs:subcategory_detail' item.category.slug sub.slug %}" class="nav-dropdown-item">
+              <span class="nav-dropdown-item-name">{{ sub.name }}</span>
+              {% if sub.description %}
+              <span class="nav-dropdown-item-desc">{{ sub.description|truncatechars:50 }}</span>
+              {% endif %}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <a href="{% url 'core:categories' %}">Categories</a>
+      <a href="{% url 'core:pricing' %}">Pricing</a>
+      <a href="{% url 'blog:blog_list' %}">Blog</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="{% url 'cart:cart_view' %}" class="btn-icon cart-btn" aria-label="Shopping Cart">
+        <i class="ri-shopping-cart-2-line"></i>
+      </a>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="ri-sun-line"></i>
+      </button>
+
+      <button id="searchBtn" class="btn-icon" aria-label="Search">
+        <i class="ri-search-line"></i>
+      </button>
+
+      {% if user.is_authenticated %}
+        <div class="notif-dropdown-wrap">
+          <button id="notifBell" class="btn-icon" aria-label="Notifications">
+            <i class="ri-notification-3-line"></i>
+            {% if unread_notifications > 0 %}
+              <span class="notif-badge">{{ unread_notifications }}</span>
+            {% endif %}
+          </button>
+          <div id="notifDropdown" class="notif-dropdown">
+            <div class="notif-dropdown-header">
+              <h4>Notifications</h4>
+            </div>
+            <div class="notif-dropdown-body" data-url="{% url 'accounts:mark_notification_read' 0 %}">
+              <p class="notif-loading">Loading...</p>
+            </div>
+            <a href="{% url 'accounts:notification_list' %}" class="notif-dropdown-footer">View All</a>
+          </div>
+        </div>
+
+        <a href="{% url 'accounts:dashboard' %}" class="btn-secondary btn-sm">
+          <i class="ri-dashboard-line"></i>
+          Dashboard
+        </a>
+        <a href="{% url 'accounts:logout' %}" class="btn-ghost btn-sm">
+          <i class="ri-logout-circle-r-line"></i>
+          Logout
+        </a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn-ghost btn-sm">Login</a>
+        <a href="{% url 'accounts:register' %}" class="btn-primary btn-sm">Get Started</a>
+      {% endif %}
+
+      <button id="mobileBtn" class="nav-mobile-btn" aria-label="Menu">
+        <i class="ri-menu-line"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobileMenu" class="mobile-menu">
+    <a href="{% url 'core:home' %}">Home</a>
+    <a href="{% url 'designs:design_list' %}">Explore</a>
+
+    {% for item in nav_cats %}
+    <div class="mobile-menu-group">
+      <button class="mobile-menu-toggle" aria-expanded="false">
+        <span style="color:var(--gold)">{{ item.category.name }}</span>
+        <i class="ri-arrow-down-s-line"></i>
+      </button>
+      <div class="mobile-menu-sublinks">
+        <a href="{{ item.category.get_absolute_url }}" class="mobile-menu-suball">View All {{ item.category.name }} Designs</a>
+        {% for sub in item.subcategories %}
+        <a href="{% url 'designs:subcategory_detail' item.category.slug sub.slug %}">{{ sub.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <a href="{% url 'core:categories' %}">Categories</a>
+    <a href="{% url 'core:pricing' %}">Pricing</a>
+    <a href="{% url 'blog:blog_list' %}">Blog</a>
+
+    <div class="mobile-divider"></div>
+
+    {% if user.is_authenticated %}
+      <div class="mobile-user">Logged in as {{ user.username }}</div>
+      <a href="{% url 'accounts:dashboard' %}" class="btn-secondary">Dashboard</a>
+      <a href="{% url 'accounts:logout' %}" class="btn-ghost">Logout</a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn-secondary">Login</a>
+      <a href="{% url 'accounts:register' %}" class="btn-primary">Get Started</a>
+    {% endif %}
+  </div>
+</nav>

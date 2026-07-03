@@ -1,0 +1,170 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ category.seo_title|default:category.name }} | DesignStore{% endblock %}
+{% block meta_description %}{{ category.seo_description|default:category.description|default:'Browse premium and free '|add:category.name|add:' Figma UI kits and AI design resources on DesignStore.' }}{% endblock %}
+{% block meta_keywords %}{{ category.seo_keywords }}{% endblock %}
+
+{% block og_title %}{{ category.name }} — Premium Figma & AI Designs | DesignStore{% endblock %}
+{% block og_description %}{{ category.seo_description|default:category.description|default:'Browse our '|add:category.name|add:' collection of Figma UI kits and AI design resources.' }}{% endblock %}
+
+{% block twitter_title %}{{ category.name }} Figma & AI Designs | DesignStore{% endblock %}
+
+{% block json_ld %}
+{{ block.super }}
+{% load seo_tags %}
+{% json_ld_collection_page items=collection_items name=category.name description=category.description %}
+{% endblock %}
+
+{% block breadcrumbs_section %}
+{% load seo_tags %}
+<section class="breadcrumb-section">
+  <div class="container">
+    {% breadcrumbs items=breadcrumbs %}
+    {% json_ld_breadcrumbs breadcrumbs %}
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="section-badge">{{ category.name }}</span>
+    <h1>{{ category.name }}</h1>
+    {% if category.description %}
+      <p>{{ category.description }}</p>
+    {% else %}
+      <p>Browse our collection of {{ category.name|lower }} designs.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm section-sm-top">
+  <div class="container">
+
+    {% if subcategories %}
+    <div class="subcategory-tabs">
+      <a href="{{ category.get_absolute_url }}" class="subcategory-tab{% if not request.resolver_match.kwargs.sub_slug %} active{% endif %}">All {{ category.name }}</a>
+      {% for sub in subcategories %}
+      <a href="{% url 'designs:subcategory_detail' category.slug sub.slug %}" class="subcategory-tab{% if request.resolver_match.kwargs.sub_slug == sub.slug %} active{% endif %}">{{ sub.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <a href="{% url 'designs:category_detail' category.slug %}" class="filter-btn{% if not current_type %} active{% endif %}">All</a>
+        <a href="{% url 'designs:category_detail' category.slug %}?type=free" class="filter-btn{% if current_type == 'free' %} active{% endif %}">Free</a>
+        <a href="{% url 'designs:category_detail' category.slug %}?type=premium" class="filter-btn{% if current_type == 'premium' %} active{% endif %}">Premium</a>
+      </div>
+      <form method="GET">
+        {% if current_type %}<input type="hidden" name="type" value="{{ current_type }}">{% endif %}
+        <select name="sort" class="sort-select" onchange="this.form.submit()">
+          <option value="newest"{% if current_sort == 'newest' %} selected{% endif %}>Newest</option>
+          <option value="popular"{% if current_sort == 'popular' %} selected{% endif %}>Most Popular</option>
+          <option value="title"{% if current_sort == 'title' %} selected{% endif %}>Alphabetical</option>
+        </select>
+        <button type="submit" class="btn-sm btn-ghost" aria-label="Filter"><i class="ri-equalizer-line"></i></button>
+      </form>
+    </div>
+
+    {% if page_obj %}
+      <div class="featured-grid">
+        {% for design in page_obj %}
+          <a href="{% url 'designs:design_detail' design.id %}" class="featured-card">
+            <div class="featured-image">
+              {% if design.preview_image %}
+                <img src="{{ design.preview_image.url }}" alt="{{ design.title }}" loading="lazy" title="{{ design.title }}">
+              {% else %}
+                <div class="placeholder-preview {% if design.type == 'premium' %}gold{% else %}green{% endif %}">
+                  <i class="ri-image-line"></i>
+                </div>
+              {% endif %}
+              {% if design.type == 'premium' %}
+                <span class="featured-tag premium">PREMIUM</span>
+              {% else %}
+                <span class="featured-tag free">FREE</span>
+              {% endif %}
+            </div>
+            <div class="featured-content">
+              <h3>{{ design.title }}</h3>
+              <p>{{ design.description|truncatewords:18 }}</p>
+              <div class="featured-footer">
+                <div class="featured-price">
+                  {% if design.type == 'free' %}
+                    Free
+                  {% elif design.price %}
+                    ${{ design.price }}
+                  {% else %}
+                    Premium
+                  {% endif %}
+                </div>
+                <span class="arrow-btn"><i class="ri-arrow-right-line"></i></span>
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="ri-search-eye-line"></i>
+        <h3>No designs found</h3>
+        <p>No designs available in this category yet.</p>
+        <a href="{% url 'designs:design_list' %}" class="btn-primary">Browse All Designs</a>
+      </div>
+    {% endif %}
+
+    {% if is_paginated %}
+      <nav class="pagination">
+        {% if page_obj.has_previous %}
+          <a href="?page=1{% if current_type %}&type={{ current_type }}{% endif %}" class="page-link page-arrow" aria-label="First page">&laquo;</a>
+          <a href="?page={{ page_obj.previous_page_number }}{% if current_type %}&type={{ current_type }}{% endif %}" class="page-link page-arrow" aria-label="Previous page">&lsaquo;</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if num == page_obj.number %}
+            <span class="page-link active">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a href="?page={{ num }}{% if current_type %}&type={{ current_type }}{% endif %}" class="page-link">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if current_type %}&type={{ current_type }}{% endif %}" class="page-link page-arrow" aria-label="Next page">&rsaquo;</a>
+          <a href="?page={{ page_obj.paginator.num_pages }}{% if current_type %}&type={{ current_type }}{% endif %}" class="page-link page-arrow" aria-label="Last page">&raquo;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+</section>
+
+{% if related_categories %}
+  <section class="section">
+    <div class="container">
+      <div class="section-center">
+        <span class="section-badge">Categories</span>
+        <h2>Explore More Categories</h2>
+        <p>Discover more design categories to find the perfect resources for your project.</p>
+      </div>
+      <div class="categories-grid">
+        {% for cat in related_categories %}
+          <a href="{% url 'designs:category_detail' cat.slug %}" class="category-card">
+            <div class="category-icon">
+              {% if cat.icon %}
+                <i class="{{ cat.icon }}"></i>
+              {% else %}
+                <i class="ri-folder-5-line"></i>
+              {% endif %}
+            </div>
+            <h3>{{ cat.name }}</h3>
+            {% if cat.description %}
+              <p>{{ cat.description|truncatewords:12 }}</p>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% endblock %}

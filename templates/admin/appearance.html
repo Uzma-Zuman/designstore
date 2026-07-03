@@ -1,0 +1,76 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Appearance{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Appearance</h1><p>Customize the look and feel of your admin panel</p></div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="admin-card mb-24">
+    <div class="admin-card-header"><h3>Theme Colors</h3></div>
+    <div class="admin-card-body">
+      <div class="dash-form-grid">
+        <div class="dash-form-group"><label>Primary Background</label><input type="color" name="appearance_bg_primary" value="#050816" style="height:48px;padding:4px;"></div>
+        <div class="dash-form-group"><label>Card Background</label><input type="color" name="appearance_bg_card" value="#111827" style="height:48px;padding:4px;"></div>
+        <div class="dash-form-group"><label>Accent Color (Gold)</label><input type="color" name="appearance_accent" value="#FBBF24" style="height:48px;padding:4px;"></div>
+        <div class="dash-form-group"><label>Text Primary</label><input type="color" name="appearance_text_primary" value="#F8FAFC" style="height:48px;padding:4px;"></div>
+        <div class="dash-form-group"><label>Success Color</label><input type="color" name="appearance_success" value="#10B981" style="height:48px;padding:4px;"></div>
+        <div class="dash-form-group"><label>Danger Color</label><input type="color" name="appearance_danger" value="#EF4444" style="height:48px;padding:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card mb-24">
+    <div class="admin-card-header"><h3>Typography</h3></div>
+    <div class="admin-card-body">
+      <div class="dash-form-grid">
+        <div class="dash-form-group"><label>Heading Font</label>
+          <select name="appearance_heading_font">
+            <option value="Poppins">Poppins</option>
+            <option value="Inter">Inter</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Roboto">Roboto</option>
+          </select>
+        </div>
+        <div class="dash-form-group"><label>Body Font</label>
+          <select name="appearance_body_font">
+            <option value="Inter">Inter</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Open Sans">Open Sans</option>
+          </select>
+        </div>
+        <div class="dash-form-group"><label>Base Font Size (px)</label><input type="number" name="appearance_font_size" value="16"></div>
+        <div class="dash-form-group"><label>Border Radius (px)</label><input type="number" name="appearance_border_radius" value="12"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card mb-24">
+    <div class="admin-card-header"><h3>Layout</h3></div>
+    <div class="admin-card-body">
+      <div class="dash-form-grid">
+        <div class="dash-form-group"><label>Sidebar Width (px)</label><input type="number" name="appearance_sidebar_width" value="280"></div>
+        <div class="dash-form-group"><label>Card Padding (px)</label><input type="number" name="appearance_card_padding" value="24"></div>
+        <div class="dash-form-group"><label>Animation Speed (ms)</label>
+          <select name="appearance_animation_speed">
+            <option value="0">No animations</option>
+            <option value="150">Fast (150ms)</option>
+            <option value="300" selected>Normal (300ms)</option>
+            <option value="500">Slow (500ms)</option>
+          </select>
+        </div>
+        <div class="dash-form-group"><label>Enable Glassmorphism</label>
+          <select name="appearance_glassmorphism">
+            <option value="true">Enabled</option>
+            <option value="false">Disabled</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions"><button type="submit" class="btn-primary">Save Appearance</button></div>
+</form>
+{% endblock %}

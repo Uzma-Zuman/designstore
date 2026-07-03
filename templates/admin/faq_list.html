@@ -1,0 +1,31 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}FAQ Manager{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>FAQ Manager</h1><p>Manage frequently asked questions</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:faq_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> Add FAQ</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Question</th><th>Category</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for f in faqs %}
+        <tr>
+          <td><strong>{{ f.question|truncatechars:60 }}</strong></td>
+          <td>{{ f.category|default:"—" }}</td>
+          <td>{{ f.order }}</td>
+          <td><span class="dash-badge {% if f.is_active %}completed{% else %}cancelled{% endif %}">{{ f.is_active|yesno:"active,inactive" }}</span></td>
+          <td>
+            <a href="{% url 'dashboard:faq_edit' f.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i></a>
+            <a href="{% url 'dashboard:faq_delete' f.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;padding:60px;color:var(--text-dim);">No FAQs yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

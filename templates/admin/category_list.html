@@ -1,0 +1,39 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Categories{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Categories</h1><p>Manage design categories — {{ categories.count }} total</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:category_create' %}" class="btn-primary btn-sm"><i class="ri-folder-add-line"></i> Add Category</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Slug</th><th>Icon</th><th>Designs</th><th>Featured</th><th>Trending</th><th>Homepage</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.slug }}</td>
+          <td>{% if c.icon %}<i class="{{ c.icon }}"></i>{% else %}—{% endif %}</td>
+          <td>{{ c.design_count }}</td>
+          <td><span class="dash-badge {% if c.is_featured %}completed{% endif %}" style="font-size:10px;">{{ c.is_featured|yesno:"Yes,No" }}</span></td>
+          <td><span class="dash-badge {% if c.is_trending %}completed{% endif %}" style="font-size:10px;">{{ c.is_trending|yesno:"Yes,No" }}</span></td>
+          <td><span class="dash-badge {% if c.show_on_homepage %}completed{% endif %}" style="font-size:10px;">{{ c.show_on_homepage|yesno:"Yes,No" }}</span></td>
+          <td>{{ c.display_order }}</td>
+          <td><span class="dash-badge {% if c.is_active %}completed{% else %}cancelled{% endif %}">{% if c.is_active %}active{% else %}hidden{% endif %}</span></td>
+          <td>
+            <a href="{% url 'dashboard:category_edit' c.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i></a>
+            <a href="{% url 'dashboard:category_toggle' c.id %}" class="admin-btn-sm {% if c.is_active %}danger{% else %}success{% endif %}">
+              {% if c.is_active %}<i class="ri-eye-off-line"></i>{% else %}<i class="ri-eye-line"></i>{% endif %}
+            </a>
+            <a href="{% url 'dashboard:category_delete' c.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete category?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" style="text-align:center;padding:60px;color:var(--text-dim);">No categories yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Notifications | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="section section--notif">
+  <div class="container container--narrow">
+
+    <div class="notif-page-header">
+      <h1>Notifications</h1>
+      {% if notifications %}
+        <button id="markAllRead" class="btn-ghost btn-sm" data-url="{% url 'accounts:mark_notification_read' 0 %}">
+          <i class="ri-check-double-line"></i> Mark All Read
+        </button>
+      {% endif %}
+    </div>
+
+    {% if notifications %}
+      <div class="notif-page-list">
+        {% for n in notifications %}
+          <div class="notif-page-item{% if not n.is_read %} unread{% endif %}" data-id="{{ n.id }}">
+            <div class="notif-page-icon">
+              {% if n.type == 'wishlist' %}
+                <i class="ri-heart-3-fill"></i>
+              {% elif n.type == 'download' %}
+                <i class="ri-download-2-fill"></i>
+              {% elif n.type == 'order' %}
+                <i class="ri-shopping-bag-4-fill"></i>
+              {% else %}
+                <i class="ri-notification-4-fill"></i>
+              {% endif %}
+            </div>
+            <div class="notif-page-body">
+              <p>{{ n.message }}</p>
+              <span class="text-muted">{{ n.created_at|timesince }} ago</span>
+            </div>
+            <div class="notif-page-action">
+              {% if not n.is_read %}
+                <button class="notif-mark-read" data-id="{{ n.id }}" data-url="{% url 'accounts:mark_notification_read' n.id %}" aria-label="Mark as read">
+                  <i class="ri-check-line"></i>
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="notif-empty">
+        <i class="ri-notification-off-line"></i>
+        <h3>No notifications</h3>
+        <p>You're all caught up!</p>
+        <a href="{% url 'accounts:dashboard' %}" class="btn-primary">Back to Dashboard</a>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  var markAll = document.getElementById('markAllRead');
+  if (markAll) {
+    markAll.addEventListener('click', function() {
+      var url = markAll.getAttribute('data-url');
+      var csrf = document.querySelector('[name=csrfmiddlewaretoken]');
+      fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrf ? csrf.value : '', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'dummy=1'
+      }).then(function() {
+        document.querySelectorAll('.notif-page-item.unread').forEach(function(el) {
+          el.classList.remove('unread');
+        });
+        document.querySelectorAll('.notif-mark-read').forEach(function(btn) {
+          btn.remove();
+        });
+      });
+    });
+  }
+
+  document.querySelectorAll('.notif-mark-read').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var url = btn.getAttribute('data-url');
+      var csrf = document.querySelector('[name=csrfmiddlewaretoken]');
+      fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrf ? csrf.value : '', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'dummy=1'
+      }).then(function() {
+        var item = btn.closest('.notif-page-item');
+        if (item) item.classList.remove('unread');
+        btn.remove();
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

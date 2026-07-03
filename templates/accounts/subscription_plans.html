@@ -1,0 +1,72 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Subscription Plans | DesignStore{% endblock %}
+
+{% block content %}
+<section class="section section--pricing">
+  <div class="container container--narrow">
+    <div class="page-header">
+      <h1>Subscription Plans</h1>
+      <p>Choose the plan that fits your needs</p>
+    </div>
+
+    {% if subscription %}
+    <div class="current-plan-box">
+      <div class="current-plan-header">
+        <i class="ri-vip-crown-2-fill"></i>
+        <div>
+          <h3>{{ subscription.plan.name }}</h3>
+          <p>{{ subscription.status|capfirst }} · Expires {{ subscription.end_date|date:"M d, Y" }}</p>
+        </div>
+      </div>
+      <div class="current-plan-actions">
+        {% if subscription.status == 'active' %}
+        <a href="{% url 'accounts:subscription_history' %}" class="btn-secondary btn-sm">History</a>
+        <a href="{% url 'accounts:subscription_cancel_user' %}" class="btn-danger btn-sm" onclick="return confirm('Cancel subscription?')">Cancel</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="pricing-grid">
+      {% for plan in plans %}
+      <div class="pricing-card {% if plan.is_popular %}popular{% endif %}">
+        {% if plan.is_popular %}<div class="pricing-badge">Most Popular</div>{% endif %}
+        <div class="pricing-card-header">
+          <h3>{{ plan.name }}</h3>
+          <div class="pricing-price">
+            <span class="price">${{ plan.price }}</span>
+            <span class="period">/{{ plan.get_plan_type_display }}</span>
+          </div>
+        </div>
+        <div class="pricing-card-body">
+          <ul class="pricing-features">
+            {% for feature in plan.features %}
+            <li><i class="ri-check-line"></i> {{ feature }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="pricing-card-footer">
+          {% if subscription and subscription.status == 'active' %}
+            {% if subscription.plan.id == plan.id %}
+            <button class="btn-secondary btn-block" disabled>Current Plan</button>
+            {% else %}
+            <a href="{% url 'accounts:subscription_create' plan.id %}" class="btn-primary btn-block">Switch Plan</a>
+            {% endif %}
+          {% else %}
+          <a href="{% url 'accounts:subscription_create' plan.id %}" class="btn-primary btn-block">Subscribe Now</a>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <i class="ri-price-tag-3-line"></i>
+        <h3>No plans available</h3>
+        <p>Check back later for subscription plans.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

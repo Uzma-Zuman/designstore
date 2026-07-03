@@ -1,0 +1,193 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Subscription Dashboard | DesignStore{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Subscription <span class="gold-text">Dashboard</span></h1>
+    <p>Manage your plan, track usage, and view invoices.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="dashboard-grid">
+
+      <!-- Plan Card -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <i class="ri-vip-crown-2-fill"></i>
+          <h3>Your Plan</h3>
+        </div>
+        <div class="dash-card-body">
+          <h2 class="dash-plan-name">{{ plan_name|default:"Free" }}</h2>
+          <span class="dash-badge {% if status == 'active' %}completed{% elif status == 'cancelled' %}cancelled{% else %}pending{% endif %}">
+            {{ status|default:"active"|capfirst }}
+          </span>
+          {% if renewal_date %}
+          <p class="text-muted mt-1">Expires {{ renewal_date|date:"M d, Y" }}</p>
+          {% endif %}
+        </div>
+        <div class="dash-card-footer">
+          {% if status == 'active' and plan_slug != 'free' %}
+          <form method="post" action="{% url 'subscription:cancel' %}" onsubmit="return confirm('Cancel subscription?')">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger btn-sm">Cancel Subscription</button>
+          </form>
+          {% endif %}
+          <a href="{% url 'subscription:plans' %}" class="btn-secondary btn-sm">Change Plan</a>
+        </div>
+      </div>
+
+      <!-- Downloads Usage -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <i class="ri-download-2-line"></i>
+          <h3>Downloads</h3>
+        </div>
+        <div class="dash-card-body">
+          <div class="dash-stat">{{ downloads_used }} <small>/ {% if has_unlimited_downloads %}Unlimited{% else %}{{ download_limit }}{% endif %}</small></div>
+          {% if not has_unlimited_downloads and download_limit > 0 %}
+          <div class="dash-progress">
+            <div class="dash-progress-bar" style="width:{% widthratio downloads_used download_limit 100 %}%"></div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="dash-card-footer">
+          <small class="text-muted">{% if has_unlimited_downloads %}Unlimited downloads{% else %}{{ downloads_remaining }} remaining this month{% endif %}</small>
+        </div>
+      </div>
+
+      <!-- AI Generation Usage -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <i class="ri-ai-generate"></i>
+          <h3>AI Generations</h3>
+        </div>
+        <div class="dash-card-body">
+          <div class="dash-stat">{{ ai_generations_used_today }} <small>/ {% if has_unlimited_ai %}Unlimited{% else %}{{ ai_daily_limit }}{% endif %} today</small></div>
+          {% if not has_unlimited_ai and ai_daily_limit > 0 %}
+          <div class="dash-progress">
+            <div class="dash-progress-bar" style="width:{% widthratio ai_generations_used_today ai_daily_limit 100 %}%"></div>
+          </div>
+          {% endif %}
+          <div class="mt-1">
+            <small class="text-muted">{{ ai_generations_used_month }} / {% if has_unlimited_ai %}Unlimited{% else %}{{ ai_monthly_limit }}{% endif %} this month</small>
+          </div>
+        </div>
+        <div class="dash-card-footer">
+          <small class="text-muted">{% if has_unlimited_ai %}Unlimited{% else %}{{ ai_remaining_today }} remaining today{% endif %}</small>
+        </div>
+      </div>
+
+      <!-- Available Formats -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <i class="ri-file-list-3-line"></i>
+          <h3>Available Formats</h3>
+        </div>
+        <div class="dash-card-body">
+          <div class="format-tags">
+            {% for fmt in allowed_formats %}
+            <span class="format-tag">{{ fmt|upper }}</span>
+            {% empty %}
+            <span class="text-muted">PNG only</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Features -->
+    <div class="dash-card mt-3">
+      <div class="dash-card-header">
+        <i class="ri-star-line"></i>
+        <h3>Plan Features</h3>
+      </div>
+      <div class="dash-card-body">
+        <div class="features-grid">
+          <div class="feature-item">
+            <i class="ri-{% if has_commercial_license %}check{% else %}close{% endif %}-line"></i>
+            <span>Commercial License</span>
+          </div>
+          <div class="feature-item">
+            <i class="ri-check-line"></i>
+            <span>{% if has_high_resolution %}High Resolution{% else %}Standard Resolution{% endif %}</span>
+          </div>
+          <div class="feature-item">
+            <i class="ri-{% if has_priority_support %}check{% else %}close{% endif %}-line"></i>
+            <span>Priority Support</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoices -->
+    <div class="dash-card mt-3">
+      <div class="dash-card-header">
+        <i class="ri-bill-line"></i>
+        <h3>Invoices</h3>
+        <span class="dash-badge">{{ invoices|length }}</span>
+      </div>
+      <div class="dash-card-body">
+        {% if invoices %}
+        <table class="dash-table">
+          <thead>
+            <tr><th>Invoice</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+              <td>{{ inv.number }}</td>
+              <td>{{ inv.plan.name }}</td>
+              <td>${{ inv.total }}</td>
+              <td><span class="dash-badge {% if inv.status == 'paid' %}completed{% else %}pending{% endif %}">{{ inv.status|capfirst }}</span></td>
+              <td>{{ inv.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No invoices yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Upgrade Plans -->
+    <div class="dash-card mt-3">
+      <div class="dash-card-header">
+        <i class="ri-rocket-line"></i>
+        <h3>Available Upgrades</h3>
+      </div>
+      <div class="dash-card-body">
+        <div class="upgrade-plans-list">
+          {% for p in upgrade_plans %}
+          <div class="upgrade-plan-row">
+            <div>
+              <strong>{{ p.name }}</strong>
+              <small class="text-muted">${{ p.price_monthly }}/mo</small>
+            </div>
+            <a href="{% url 'subscription:subscribe' p.slug %}" class="btn-premium btn-sm">Upgrade</a>
+          </div>
+          {% empty %}
+          <p class="text-muted">No upgrade plans available.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

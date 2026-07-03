@@ -1,0 +1,23 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /orders/
+Disallow: /admin-dashboard/
+Disallow: /checkout/
+Disallow: /cart/
+Disallow: /subscription/
+Disallow: /accounts/
+Disallow: /api/
+
+Allow: /designs/
+Allow: /blog/
+Allow: /ai-generator/
+Allow: /categories/
+Allow: /pricing/
+Allow: /about/
+Allow: /contact/
+
+Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml
+
+# Crawl rules
+Crawl-delay: 10

@@ -1,0 +1,33 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Testimonials{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Testimonials</h1><p>Manage customer testimonials — {{ testimonials.count }} total</p></div>
+  <div class="admin-header-right"><a href="{% url 'dashboard:testimonial_create' %}" class="btn-primary btn-sm"><i class="ri-add-circle-line"></i> Add Testimonial</a></div>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body no-pad">
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Company</th><th>Rating</th><th>Featured</th><th>Active</th><th>Order</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for t in testimonials %}
+        <tr>
+          <td><strong>{{ t.name }}</strong></td>
+          <td>{{ t.company|default:"—" }}</td>
+          <td>{% for i in "12345"|make_list %}{% if forloop.counter <= t.rating %}<i class="ri-star-fill" style="color:var(--gold);font-size:14px;"></i>{% else %}<i class="ri-star-line" style="color:var(--text-dim);font-size:14px;"></i>{% endif %}{% endfor %}</td>
+          <td><span class="dash-badge {% if t.is_featured %}completed{% endif %}">{{ t.is_featured|yesno:"Yes,No" }}</span></td>
+          <td><span class="dash-badge {% if t.is_active %}completed{% else %}cancelled{% endif %}">{{ t.is_active|yesno:"active,inactive" }}</span></td>
+          <td>{{ t.display_order }}</td>
+          <td>
+            <a href="{% url 'dashboard:testimonial_edit' t.id %}" class="admin-btn-sm"><i class="ri-edit-line"></i></a>
+            <a href="{% url 'dashboard:testimonial_delete' t.id %}" class="admin-btn-sm danger" onclick="return confirm('Delete?')"><i class="ri-delete-bin-line"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;padding:60px;color:var(--text-dim);">No testimonials yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

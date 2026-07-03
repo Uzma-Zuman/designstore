@@ -1,0 +1,361 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Explore Figma UI Kits & AI Design Resources | DesignStore{% endblock %}
+{% block meta_description %}Browse 500+ premium and free Figma UI kits, AI design resources, dashboards, landing pages, mobile UI templates and AI SaaS interfaces. Search, filter and download from our curated marketplace.{% endblock %}
+{% block meta_keywords %}figma ui kits, ai design resources, explore designs, premium figma templates, dashboard templates, landing page templates, mobile ui kits, design marketplace{% endblock %}
+
+{% block og_title %}Explore Premium Figma UI Kits & AI Resources | DesignStore{% endblock %}
+{% block og_description %}Browse our curated collection of Figma UI kits, AI design templates, dashboards, landing pages and mobile interfaces.{% endblock %}
+
+{% block twitter_title %}Explore Figma & AI Designs | DesignStore{% endblock %}
+
+{% block content %}
+
+<!-- =========================================
+  SECTION 1: HERO
+========================================= -->
+<section class="page-hero explore-hero">
+  <div class="container">
+    <span class="section-badge">Explore</span>
+    <h1>Discover Premium Designs</h1>
+    <p>Browse thousands of Figma UI kits and AI design resources — dashboards, landing pages, mobile templates, AI SaaS interfaces — crafted by professional designers.</p>
+    <form class="explore-search" method="GET" action="{% url 'designs:design_list' %}">
+      <i class="ri-search-line"></i>
+      <input type="text" name="q" placeholder="Search Figma UI kits, AI resources, dashboards..." value="{{ query }}">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 2: CATEGORIES CAROUSEL
+========================================= -->
+<section class="explore-categories-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Categories</span>
+        <h2>Browse by Category</h2>
+      </div>
+      <a href="{% url 'core:categories' %}" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+
+    <div class="explore-platform-links">
+      {% for cat in categories %}
+        {% if cat.slug == 'figma' or cat.slug == 'ai' %}
+        <a href="{{ cat.get_absolute_url }}" class="explore-platform-card explore-platform-{{ cat.slug }}">
+          <div class="explore-platform-icon"><i class="{{ cat.icon }}"></i></div>
+          <div class="explore-platform-info">
+            <h4>{{ cat.name }}</h4>
+            <span>Browse All {{ cat.name }} Designs <i class="ri-arrow-right-line"></i></span>
+          </div>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          {% for cat in categories %}
+          <a href="{% url 'designs:design_list' %}?category={{ cat.slug }}" class="explore-cat-card">
+            <div class="explore-cat-icon">{% if cat.icon %}<i class="{{ cat.icon }}"></i>{% else %}<i class="ri-folder-5-line"></i>{% endif %}</div>
+            <h4>{{ cat.name }}</h4>
+            {% if cat.design_set.active.count %}
+            <span class="explore-cat-count">{{ cat.design_set.active.count }} Designs</span>
+            {% endif %}
+            {% if cat.description %}
+            <p>{{ cat.description|truncatewords:10 }}</p>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 3: STICKY FILTER BAR
+========================================= -->
+<div class="explore-sticky-bar" id="exploreStickyBar">
+  <div class="container">
+    <div class="explore-sticky-inner">
+
+      <div class="explore-sticky-left">
+        <div class="explore-sticky-search">
+          <form method="GET" action="{% url 'designs:design_list' %}">
+            <i class="ri-search-line"></i>
+            <input type="text" name="q" placeholder="Search..." value="{{ query }}" class="explore-sticky-input">
+            {% if current_type %}<input type="hidden" name="type" value="{{ current_type }}">{% endif %}
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+            {% if current_tag %}<input type="hidden" name="tag" value="{{ current_tag }}">{% endif %}
+          </form>
+        </div>
+
+        <div class="explore-type-filters">
+          <a href="{% url 'designs:design_list' %}{% if current_category %}?category={{ current_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}" class="explore-type-btn{% if not current_type %} active{% endif %}">All</a>
+          <a href="{% url 'designs:design_list' %}?type=free{% if current_category %}&category={{ current_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}" class="explore-type-btn{% if current_type == 'free' %} active{% endif %}">Free</a>
+          <a href="{% url 'designs:design_list' %}?type=premium{% if current_category %}&category={{ current_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}" class="explore-type-btn{% if current_type == 'premium' %} active{% endif %}">Premium</a>
+        </div>
+      </div>
+
+      <div class="explore-sticky-right">
+        <form method="GET" action="{% url 'designs:design_list' %}">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% if current_type %}<input type="hidden" name="type" value="{{ current_type }}">{% endif %}
+          {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+          {% if current_tag %}<input type="hidden" name="tag" value="{{ current_tag }}">{% endif %}
+          <select name="sort" class="sort-select explore-sort">
+            <option value="newest"{% if current_sort == 'newest' %} selected{% endif %}>Newest</option>
+            <option value="popular"{% if current_sort == 'popular' %} selected{% endif %}>Popular</option>
+            <option value="rated"{% if current_sort == 'rated' %} selected{% endif %}>Top Rated</option>
+            <option value="price_asc"{% if current_sort == 'price_asc' %} selected{% endif %}>Price: Low</option>
+            <option value="price_desc"{% if current_sort == 'price_desc' %} selected{% endif %}>Price: High</option>
+            <option value="title"{% if current_sort == 'title' %} selected{% endif %}>A–Z</option>
+          </select>
+        </form>
+      </div>
+    </div>
+
+    {% if tags %}
+    <div class="explore-tags-row">
+      <span class="explore-tags-label">Tags:</span>
+      <a href="{% url 'designs:design_list' %}{% if query %}?q={{ query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}" class="tag-pill{% if not current_tag %} active{% endif %}">All</a>
+      {% for tag in tags %}
+      <a href="?{% if query %}q={{ query }}&{% endif %}{% if current_type %}type={{ current_type }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}tag={{ tag.slug }}" class="tag-pill{% if current_tag == tag.slug %} active{% endif %}">{{ tag.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- =========================================
+  SECTION 4: CURATED CAROUSEL SECTIONS
+========================================= -->
+
+{% if not query and not current_type and not current_category and not current_tag %}
+
+<!-- Featured Premium -->
+<section class="explore-carousel-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Featured</span>
+        <h2>Featured Premium Designs</h2>
+        <p>Top-rated premium UI kits handpicked for quality.</p>
+      </div>
+      <a href="?type=premium&sort=rated" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=featured %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- Free UI Kits -->
+<section class="explore-carousel-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Free</span>
+        <h2>Free UI Kits</h2>
+        <p>High-quality free resources to start your projects.</p>
+      </div>
+      <a href="?type=free" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=free_designs %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- Premium UI Kits -->
+<section class="explore-carousel-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Premium</span>
+        <h2>Latest Premium UI Kits</h2>
+        <p>New premium additions to our marketplace.</p>
+      </div>
+      <a href="?type=premium" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=premium_designs %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- Trending -->
+<section class="explore-carousel-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Trending</span>
+        <h2>Trending Designs</h2>
+        <p>Most popular designs loved by the community.</p>
+      </div>
+      <a href="?sort=popular" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+    <div class="carousel-container" data-autoplay="true" data-autoplay-interval="5000">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=trending %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- Recently Added -->
+<section class="explore-carousel-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">New</span>
+        <h2>Recently Added</h2>
+        <p>Fresh designs just added to the marketplace.</p>
+      </div>
+      <a href="?sort=newest" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=recent %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+<!-- Most Downloaded -->
+<section class="explore-carousel-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Popular</span>
+        <h2>Most Downloaded</h2>
+        <p>Top downloads trusted by thousands of designers.</p>
+      </div>
+      <a href="?sort=popular" class="btn-secondary btn-sm">View All <i class="ri-arrow-right-line"></i></a>
+    </div>
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=popular %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+  </div>
+</section>
+
+{% endif %}
+
+<!-- =========================================
+  SECTION 5: SEARCH RESULTS
+========================================= -->
+
+<section class="explore-carousel-section">
+  <div class="container">
+
+    {% if query or current_type or current_category or current_tag %}
+    <div class="section-head">
+      <div>
+        <span class="section-badge">Results</span>
+        <h2>Search Results</h2>
+        {% if designs_count %}
+        <p class="explore-results-subtitle">{{ designs_count }} design{{ designs_count|pluralize }} found{% if query %} for "<strong>{{ query }}</strong>"{% endif %}</p>
+        {% endif %}
+      </div>
+      {% if query or current_type or current_category %}
+      <a href="{% url 'designs:design_list' %}" class="btn-ghost btn-sm"><i class="ri-close-line"></i> Clear Filters</a>
+      {% endif %}
+    </div>
+
+    {% if page_obj %}
+    <div class="carousel-container">
+      <button class="carousel-arrow carousel-arrow-prev" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></button>
+      <div class="carousel-viewport"><div class="carousel-track">{% include 'designs/includes/explore_card.html' with designs=page_obj %}</div></div>
+      <button class="carousel-arrow carousel-arrow-next" aria-label="Next"><i class="ri-arrow-right-s-line"></i></button>
+    </div>
+    <div class="carousel-dots"></div>
+
+    {% if is_paginated %}
+    <nav class="pagination">
+      {% if page_obj.has_previous %}
+      <a href="?{% if query %}&q={{ query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}&page=1" class="page-link page-arrow" aria-label="First">&laquo;</a>
+      <a href="?{% if query %}&q={{ query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}&page={{ page_obj.previous_page_number }}" class="page-link page-arrow" aria-label="Previous">&lsaquo;</a>
+      {% else %}
+      <span class="page-link disabled page-arrow">&laquo;</span>
+      <span class="page-link disabled page-arrow">&lsaquo;</span>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+      <span class="page-link active">{{ num }}</span>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+      <a href="?{% if query %}&q={{ query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}&page={{ num }}" class="page-link">{{ num }}</a>
+      {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <a href="?{% if query %}&q={{ query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}&page={{ page_obj.next_page_number }}" class="page-link page-arrow" aria-label="Next">&rsaquo;</a>
+      <a href="?{% if query %}&q={{ query }}{% endif %}{% if current_type %}&type={{ current_type }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}&page={{ page_obj.paginator.num_pages }}" class="page-link page-arrow" aria-label="Last">&raquo;</a>
+      {% else %}
+      <span class="page-link disabled page-arrow">&rsaquo;</span>
+      <span class="page-link disabled page-arrow">&raquo;</span>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="explore-empty">
+      <div class="explore-empty-icon"><i class="ri-search-eye-line"></i></div>
+      <h3>No Matching Designs</h3>
+      <p>We couldn't find any designs matching your search. Try different keywords or adjust your filters.</p>
+      <div class="explore-empty-actions">
+        <a href="{% url 'designs:design_list' %}" class="btn-primary">Reset Filters</a>
+        <a href="{% url 'designs:design_list' %}" class="btn-secondary">Explore All Designs</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+  </div>
+</section>
+
+<!-- =========================================
+  SECTION 6: CTA
+========================================= -->
+<section class="cta-section">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-badge">Custom Design</span>
+      <h2>Need Something Unique?</h2>
+      <p>Our team of expert designers can build custom UI/UX designs tailored to your brand and product needs.</p>
+      <div class="hero-buttons">
+        <a href="{% url 'core:custom_design' %}" class="btn-primary btn-lg">
+          <i class="ri-mail-send-line"></i>
+          Request Custom Design
+        </a>
+        <a href="{% url 'core:pricing' %}" class="btn-secondary btn-lg">
+          <i class="ri-price-tag-3-line"></i>
+          View Pricing
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,4 @@
+Operations to perform:
+  Apply all migrations: custom_orders
+Running migrations:
+  Applying custom_orders.0002_alter_customorder_user... OK

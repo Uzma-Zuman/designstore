@@ -1,0 +1,25 @@
+{% load static %}
+
+<div id="searchOverlay" class="search-overlay">
+  <div class="search-overlay-inner">
+    <div class="search-overlay-header">
+      <h2>Search Designs</h2>
+      <button id="searchClose" class="btn-icon" aria-label="Close search">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    <form class="search-overlay-input" method="get" action="{% url 'designs:search' %}">
+      <i class="ri-search-line"></i>
+      <input type="text" name="q" id="searchInput" placeholder="Search Figma UI kits, AI resources, dashboards..." autocomplete="off" aria-label="Search" data-live-url="{% url 'designs:live_search' %}">
+    </form>
+    <div class="search-overlay-hints">
+      <span>Popular: </span>
+      <a href="{% url 'designs:design_list' %}?q=figma">Figma</a>
+      <a href="{% url 'designs:design_list' %}?q=ai">AI</a>
+      <a href="{% url 'designs:design_list' %}?q=dashboard">Dashboard</a>
+      <a href="{% url 'designs:design_list' %}?q=landing">Landing Page</a>
+      <a href="{% url 'designs:design_list' %}?q=mobile">Mobile UI</a>
+    </div>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+</div>

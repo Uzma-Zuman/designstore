@@ -1,0 +1,47 @@
+{% extends 'admin/dashboard_base.html' %}
+{% block admin_title %}Edit User{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+  <div><h1>Edit User: {{ edit_user.username }}</h1></div>
+  <div class="admin-header-right">
+    <a href="{% url 'dashboard:user_list' %}" class="admin-btn-sm"><i class="ri-arrow-left-line"></i> Back</a>
+    <a href="{% url 'dashboard:user_detail' edit_user.id %}" class="admin-btn-sm"><i class="ri-eye-line"></i> View Profile</a>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="admin-content-grid">
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Account Details</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          {% for field in form %}
+          <div class="dash-form-group {% if field.name == 'username' or field.name == 'email' %}full{% endif %}">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<small style="color:var(--danger);">{{ field.errors.0 }}</small>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-header"><h3>Profile</h3></div>
+      <div class="admin-card-body">
+        <div class="dash-form-grid">
+          {% for field in profile_form %}
+          <div class="dash-form-group {% if field.name == 'bio' %}full{% endif %}">
+            <label>{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions" style="margin-top:24px;">
+    <button type="submit" class="btn-primary">Save Changes</button>
+    <a href="{% url 'dashboard:user_list' %}" class="admin-btn-sm" style="padding:10px 20px;">Cancel</a>
+  </div>
+</form>
+{% endblock %}
